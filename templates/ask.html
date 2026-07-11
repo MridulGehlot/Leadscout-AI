@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Ask Dashboard{% endblock %}
+{% block content %}
+    <h1>Ask the Dashboard</h1>
+    <p style="color:#64748b; font-size:14px; margin-bottom:16px;">
+        Ask a natural-language question about your leads, e.g.
+        "Which leads have the highest score?" or "How many leads are in New Lead stage?"
+    </p>
+
+    <div class="card">
+        <form class="stacked" method="post" action="/ask">
+            <label>Your question</label>
+            <input type="text" name="question" value="{{ question or '' }}" required>
+            <button type="submit">Ask</button>
+        </form>
+    </div>
+
+    {% if answer %}
+    <div class="card">
+        <h2>Answer</h2>
+        <p>{{ answer }}</p>
+    </div>
+    {% endif %}
+{% endblock %}

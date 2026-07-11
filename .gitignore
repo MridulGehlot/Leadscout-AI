@@ -1,0 +1,10 @@
+﻿.env
+__pycache__/
+*.pyc
+*.pyo
+venv/
+env/
+data/leads.db
+data/*.db
+.vscode/
+.idea/

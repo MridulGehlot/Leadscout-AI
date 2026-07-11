@@ -1,0 +1,23 @@
+# Secrets - never commit these
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+venv/
+env/
+*.egg-info/
+
+# Generated data - don't commit scraped/generated leads
+data/leads.db
+data/*.db
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

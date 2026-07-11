@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ lead.business_name }}{% endblock %}
+{% block content %}
+    <a href="/">&larr; Back to leads</a>
+    <h1>{{ lead.business_name }}</h1>
+    <p>{{ lead.industry }} &middot; {{ lead.city }} &middot; <span class="stage-badge">{{ lead.crm_stage }}</span></p>
+
+    <div class="card">
+        <h2>Score: {{ lead.lead_score if lead.lead_score is not none else "-" }}/100</h2>
+        {% if state.lead_score and state.lead_score.reasons %}
+        <ul class="plain-list">
+            {% for reason in state.lead_score.reasons %}
+                <li>{{ reason }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+
+    {% if state.pain_points %}
+    <div class="card">
+        <h2>Pain Points</h2>
+        <ul class="plain-list">
+            {% for p in state.pain_points %}
+                <li>
+                    <span class="severity-{{ p.severity }}">[{{ p.severity|upper }}]</span>
+                    {{ p.issue }} <br>
+                    <small>{{ p.evidence }}</small>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if state.opportunities %}
+    <div class="card">
+        <h2>Opportunities</h2>
+        <ul class="plain-list">
+            {% for o in state.opportunities %}
+                <li><strong>{{ o.action }}</strong> ({{ o.estimated_impact }} impact) &mdash; {{ o.rationale }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if state.competitors %}
+    <div class="card">
+        <h2>Competitors</h2>
+        <ul class="plain-list">
+            {% for c in state.competitors %}
+                <li>
+                    <strong>{{ c.competitor_name }}</strong><br>
+                    {% for a in c.advantages_over_lead %}
+                        <small>&bull; {{ a }}</small><br>
+                    {% endfor %}
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if state.proposal %}
+    <div class="card">
+        <h2>Proposal</h2>
+        <p>{{ state.proposal.summary }}</p>
+        <ul class="plain-list">
+            {% for s in state.proposal.recommended_services %}
+                <li>{{ s }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if state.outreach %}
+    <div class="card">
+        <h2>Outreach Drafts</h2>
+        <h3>Email</h3>
+        <pre class="outreach-text">{{ state.outreach.email }}</pre>
+        <h3>LinkedIn</h3>
+        <pre class="outreach-text">{{ state.outreach.linkedin_message }}</pre>
+        <h3>WhatsApp</h3>
+        <pre class="outreach-text">{{ state.outreach.whatsapp_message }}</pre>
+    </div>
+    {% endif %}
+
+    {% if state.errors %}
+    <div class="card">
+        <h2>Notes / Errors</h2>
+        <ul class="plain-list">
+            {% for e in state.errors %}
+                <li>{{ e }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Leads{% endblock %}
+{% block content %}
+    <h1>Leads</h1>
+
+    <div class="filters">
+        <a href="/" class="{{ 'active' if not current_stage else '' }}">All</a>
+        {% for s in stages %}
+            <a href="/?stage={{ s }}" class="{{ 'active' if current_stage == s else '' }}">{{ s }}</a>
+        {% endfor %}
+    </div>
+
+    {% if leads %}
+    <table class="leads-table">
+        <thead>
+            <tr>
+                <th>Business</th>
+                <th>Industry</th>
+                <th>City</th>
+                <th>Score</th>
+                <th>Stage</th>
+                <th>Website</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for lead in leads %}
+            <tr onclick="window.location='/leads/{{ lead.id }}'" class="clickable-row">
+                <td>{{ lead.business_name }}</td>
+                <td>{{ lead.industry or "-" }}</td>
+                <td>{{ lead.city or "-" }}</td>
+                <td>
+                    {% if lead.lead_score is not none %}
+                        <span class="score-badge score-{{ 'high' if lead.lead_score >= 70 else ('mid' if lead.lead_score >= 40 else 'low') }}">
+                            {{ lead.lead_score }}
+                        </span>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td><span class="stage-badge">{{ lead.crm_stage }}</span></td>
+                <td>{{ lead.website or "-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="empty-state">No leads yet. <a href="/run">Run the pipeline</a> to discover some.</p>
+    {% endif %}
+{% endblock %}

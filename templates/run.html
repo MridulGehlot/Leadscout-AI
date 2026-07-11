@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Run Pipeline{% endblock %}
+{% block content %}
+    <h1>Run Pipeline</h1>
+    <p style="color:#64748b; font-size:14px; margin-bottom:16px;">
+        Runs Lead Discovery through CRM Update (agents 1-10) for leads matching your CSV filters.
+        This can take a minute or two depending on lead count - the page will wait for it to finish.
+    </p>
+
+    <div class="card">
+        <form class="stacked" method="post" action="/run">
+            <label>Industry (must match a value in your CSV's industry column)</label>
+            <input type="text" name="industry" value="Dental Clinic" required>
+
+            <label>City</label>
+            <input type="text" name="city" value="Lahore" required>
+
+            <label>CSV path (relative to project root)</label>
+            <input type="text" name="csv_path" value="data/sample_leads.csv" required>
+
+            <label>Limit (max leads to process)</label>
+            <input type="number" name="limit" value="1" min="1" max="50" required>
+
+            <button type="submit">Run Pipeline</button>
+        </form>
+    </div>
+
+    {% if result %}
+    <div class="card">
+        <h2>Run Results</h2>
+        <ul class="plain-list">
+            {% for r in result %}
+                <li>
+                    <strong>{{ r.name }}</strong> &mdash; score: {{ r.score if r.score is not none else "failed" }}
+                    {% if r.errors %}
+                        <br><small style="color:#991b1b;">{{ r.errors | join(", ") }}</small>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+        <p style="margin-top:12px;"><a href="/">View all leads &rarr;</a></p>
+    </div>
+    {% endif %}
+{% endblock %}
