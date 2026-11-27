@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 
 from langchain_core.prompts import ChatPromptTemplate
 from config import get_llm
+from datetime import datetime, timezone
 from state import LeadState, BusinessProfile
 
 
@@ -45,9 +46,13 @@ def fetch_website_signals(url: str) -> dict:
     signals = {"url": url, "raw_text": "", "social_links": [], "tech_hints": []}
     try:
         resp = requests.get(url, timeout=10, headers={"User-Agent": "Mozilla/5.0"})
+        resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
 
         signals["raw_text"] = soup.get_text(separator=" ", strip=True)[:3000]
+        signals["url"] = resp.url
+        signals["status_code"] = resp.status_code
+        signals["observed_at"] = datetime.now(timezone.utc).isoformat()
 
         for a in soup.find_all("a", href=True):
             href = a["href"]
@@ -99,15 +104,19 @@ def run_business_research(lead: LeadState) -> LeadState:
     signals = fetch_website_signals(website) if website else {
         "raw_text": "", "social_links": [], "tech_hints": [], "note": "no website on record"
     }
+    lead["site_observations"] = signals
 
-    chain = get_research_chain()
-    result: BusinessResearchOutput = chain.invoke({
-        "business_name": lead.get("business_name"),
-        "industry": lead.get("industry"),
-        "city": lead.get("city"),
-        "website": website or "NOT FOUND",
-        "signals": signals,
-    })
+    if signals.get("raw_text"):
+        chain = get_research_chain()
+        result: BusinessResearchOutput = chain.invoke({
+            "business_name": lead.get("business_name"),
+            "industry": lead.get("industry"),
+            "city": lead.get("city"),
+            "website": website or "NOT FOUND",
+            "signals": signals,
+        })
+    else:
+        result = BusinessResearchOutput()
 
     lead["profile"] = BusinessProfile(
         services=result.services,

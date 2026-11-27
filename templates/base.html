@@ -2,20 +2,84 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070b16">
+    <meta name="description" content="Local-first lead research and sales intelligence workspace.">
+    <link rel="icon" href="data:,">
     <title>{% block title %}Lead Generation Dashboard{% endblock %}</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <nav class="navbar">
-        <a href="/" class="brand">Lead Gen Dashboard</a>
-        <div class="nav-links">
-            <a href="/">Leads</a>
-            <a href="/run">Run Pipeline</a>
-            <a href="/ask">Ask Dashboard</a>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a href="/" class="brand" aria-label="LeadScout AI home">
+                <span class="brand-mark" aria-hidden="true"><i></i></span>
+                <span>LeadScout <b>AI</b><small>SALES INTELLIGENCE</small></span>
+            </a>
+            <span class="nav-label">WORKSPACE</span>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="/" class="{{ 'active' if request.url.path == '/' or request.url.path.startswith('/leads') else '' }}">
+                    <span class="nav-icon" aria-hidden="true">▦</span> Lead intelligence
+                </a>
+                <a href="/run" class="{{ 'active' if request.url.path == '/run' else '' }}">
+                    <span class="nav-icon" aria-hidden="true">⌖</span> Discover leads
+                </a>
+                <a href="/campaigns" class="{{ 'active' if request.url.path.startswith('/campaigns') else '' }}">
+                    <span class="nav-icon" aria-hidden="true">↗</span> Campaigns
+                </a>
+                <a href="/opportunities" class="{{ 'active' if request.url.path.startswith('/opportunities') else '' }}">
+                    <span class="nav-icon" aria-hidden="true">◈</span> Opportunity explorer
+                </a>
+                <a href="/signals" class="{{ 'active' if request.url.path.startswith('/signals') else '' }}">
+                    <span class="nav-icon" aria-hidden="true">⌁</span> Market signals
+                </a>
+                <a href="/research" class="{{ 'active' if request.url.path.startswith('/research') else '' }}">
+                    <span class="nav-icon" aria-hidden="true">◷</span> Research planner
+                </a>
+                <a href="/analytics" class="{{ 'active' if request.url.path.startswith('/analytics') else '' }}">
+                    <span class="nav-icon" aria-hidden="true">▤</span> Analytics
+                </a>
+                <a href="/evaluation" class="{{ 'active' if request.url.path.startswith('/evaluation') else '' }}">
+                    <span class="nav-icon" aria-hidden="true">⊙</span> Evaluation lab
+                </a>
+                <a href="/monitoring" class="{{ 'active' if request.url.path.startswith('/monitoring') else '' }}">
+                    <span class="nav-icon" aria-hidden="true">⟳</span> Website monitoring
+                </a>
+                <a href="/network" class="{{ 'active' if request.url.path.startswith('/network') else '' }}">
+                    <span class="nav-icon" aria-hidden="true">⌘</span> Company network
+                </a>
+                <a href="/ask" class="{{ 'active' if request.url.path == '/ask' else '' }}">
+                    <span class="nav-icon" aria-hidden="true">✳</span> AI assistant
+                </a>
+            </nav>
+            <div class="sidebar-bottom">
+                <span class="status-dot"></span>
+                <span>Private workspace<small>Data stored on this machine</small></span>
+            </div>
+        </aside>
+        <div class="main-shell">
+            <header class="topbar">
+                <button class="icon-button sidebar-toggle" type="button" aria-label="Toggle navigation" aria-expanded="true" title="Toggle navigation">
+                    <span aria-hidden="true">☰</span>
+                </button>
+                <form class="global-search" method="get" action="/" role="search">
+                    <label class="sr-only" for="global-search-input">Search all leads</label>
+                    <span aria-hidden="true">⌕</span>
+                    <input id="global-search-input" type="search" name="q" placeholder="Search companies, industries, locations..." autocomplete="off">
+                    <kbd>Ctrl K</kbd>
+                </form>
+                <div class="topbar-actions">
+                    <span class="system-status"><i></i> Local workspace</span>
+                    <a href="/run" class="button button-small">＋ &nbsp;New discovery</a>
+                </div>
+            </header>
+            <main class="container">
+                {% block content %}{% endblock %}
+            </main>
+            <footer class="footer">LeadScout AI <span>·</span> Local-first lead intelligence</footer>
         </div>
-    </nav>
-    <main class="container">
-        {% block content %}{% endblock %}
-    </main>
+    </div>
+    <button class="sidebar-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
+    <script src="/static/app.js" defer></script>
 </body>
 </html>

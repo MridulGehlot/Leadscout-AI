@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from langchain_core.prompts import ChatPromptTemplate
 from config import get_llm
+from agents.intelligence import confidence_for_lead
 from state import LeadState, LeadScore
 
 
@@ -38,11 +39,14 @@ SCORING_PROMPT = ChatPromptTemplate.from_messages([
      "more concrete, addressable opportunities raise the score, (d) contact "
      "availability - a lead with no way to reach them scores lower "
      "regardless of other factors. Give short, specific reasons, not vague "
-     "ones."),
+     "ones. Use only evidence in the provided research; treat missing evidence "
+     "as uncertainty, not as proof that a problem exists."),
     ("human",
      "BUSINESS: {business_name} ({industry})\n\n"
      "Profile: {profile}\n\n"
      "Website audit: {audit}\n\n"
+     "Buying signals: {buying_signals}\n\n"
+     "Evidence: {evidence}\n\n"
      "Pain points: {pain_points}\n\n"
      "Opportunities: {opportunities}\n\n"
      "Contact info available: phone={phone}, website={website}")
@@ -58,17 +62,39 @@ def get_scoring_chain():
 
 # --- 4. Agent entry point ---
 def run_lead_scoring(lead: LeadState) -> LeadState:
-    chain = get_scoring_chain()
-    result: LeadScoreOutput = chain.invoke({
-        "business_name": lead.get("business_name"),
-        "industry": lead.get("industry"),
-        "profile": lead.get("profile", {}),
-        "audit": lead.get("audit", {}),
-        "pain_points": lead.get("pain_points", []),
-        "opportunities": lead.get("opportunities", []),
-        "phone": lead.get("phone"),
-        "website": lead.get("website"),
-    })
+    confidence, factors = confidence_for_lead(lead)
+    qualification = lead.get("qualification", {})
+    if qualification.get("status") == "disqualified":
+        raw_score = 0
+        score = 0
+        reasons = qualification.get("reasons", ["Lead did not meet qualification criteria"])
+    else:
+        chain = get_scoring_chain()
+        result: LeadScoreOutput = chain.invoke({
+            "business_name": lead.get("business_name"),
+            "industry": lead.get("industry"),
+            "profile": lead.get("profile", {}),
+            "audit": lead.get("audit", {}),
+            "buying_signals": lead.get("buying_signals", []),
+            "evidence": lead.get("evidence", []),
+            "pain_points": lead.get("pain_points", []),
+            "opportunities": lead.get("opportunities", []),
+            "phone": lead.get("phone"),
+            "website": lead.get("website"),
+        })
+        raw_score = result.score
+        score = round(50 + (raw_score - 50) * confidence)
+        reasons = list(result.reasons)
+        if score != raw_score:
+            reasons.append(
+                f"Confidence adjustment: raw score {raw_score} -> {score} at {confidence:.0%} confidence."
+            )
 
-    lead["lead_score"] = LeadScore(score=result.score, reasons=result.reasons)
+    lead["lead_score"] = LeadScore(
+        score=score,
+        raw_score=raw_score,
+        confidence=confidence,
+        confidence_factors=factors,
+        reasons=reasons,
+    )
     return lead

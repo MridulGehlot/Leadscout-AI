@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Website monitoring · Leadflow{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">LEAD MEMORY</p><h1>Website monitoring</h1><p class="muted">Check known public business websites on demand and compare against the last successful snapshot.</p></div></section>
+{% if notice %}<div class="notice notice-success" role="status">{{ notice }}</div>{% endif %}
+<section class="detail-card detail-section">
+    <h2>Check monitored leads</h2><p class="muted">This makes outbound requests to saved website URLs. Checks are manual; failed requests do not overwrite the last successful snapshot.</p>
+    <form method="post" action="/monitoring/check"><button class="button" type="submit">Check websites now</button></form>
+    {% if result and result.errors %}<h3 class="followup-heading">Checks needing attention</h3><ul class="detail-list">{% for error in result.errors %}<li>{{ error.business_name }}: {{ error.error }}</li>{% endfor %}</ul>{% endif %}
+    {% if result and result.changed %}<h3 class="followup-heading">Changed websites</h3><ul class="detail-list">{% for name in result.changed %}<li>{{ name }}</li>{% endfor %}</ul>{% endif %}
+</section>
+<section class="detail-card detail-section"><p class="eyebrow">OBSERVATION HISTORY</p><h2>Detected changes</h2>
+{% if changes %}<div class="table-wrap"><table class="leads-table"><thead><tr><th>Business</th><th>Location</th><th>Observation</th><th>Previous</th><th>Current</th><th>Detected</th></tr></thead><tbody>
+{% for change in changes %}<tr><td><a href="/leads/{{ change.lead_id }}">{{ change.business_name }}</a></td><td>{{ change.city }}</td><td>{{ change.field|replace('_', ' ')|title }}</td><td>{{ change.old_value or "—" }}</td><td>{{ change.new_value or "—" }}</td><td>{{ change.detected_at[:19].replace('T', ' ') }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">No changes have been recorded. The first successful check establishes a baseline.</p>{% endif %}</section>
+{% endblock %}

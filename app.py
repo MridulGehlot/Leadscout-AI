@@ -1,37 +1,246 @@
 """
 FastAPI web app for the lead generation tool.
 
-Run with:  uvicorn app:app --reload
+Run with:  python app.py
+           or: uvicorn app:app --reload
 Then open: http://127.0.0.1:8000
 """
 
-from fastapi import FastAPI, Request, Form
-from fastapi.responses import HTMLResponse, RedirectResponse
+import csv
+import io
+import json
+import requests
+from urllib.parse import urlencode
+
+from fastapi import FastAPI, Request, Form, File, UploadFile
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
-import json
 
-from database import get_leads_by_stage, get_connection, init_db
+from database import (
+    count_leads,
+    create_campaign,
+    get_analytics,
+    get_campaign,
+    get_campaigns,
+    get_company_relationships,
+    get_connection,
+    get_lead_activity,
+    get_lead_outcome,
+    get_lead_outcomes,
+    get_lead_stats,
+    get_leads_by_stage,
+    get_leads_by_ids,
+    init_db,
+    mark_campaign_contacted,
+    record_lead_outcome,
+    refresh_company_relationships,
+    get_recent_changes,
+    update_lead_stage,
+    update_campaign_spend,
+    update_followup_status,
+    upsert_lead,
+)
 from graph import run_pipeline
 from agents.dashboard_agent import ask_dashboard
+from agents.monitoring import check_monitored_websites
+from adaptive import train_adaptive_model
+from campaigns import build_campaign_draft
+from config import LEAD_SOURCE
+from opportunity_engine import product_fit, research_completeness
+from intelligence_service import refresh_market_intelligence
+from database import (
+    get_evaluation_metrics,
+    get_knowledge_timeline,
+    get_market_signals,
+    get_opportunity_hypotheses,
+    get_product_profile,
+    get_score_history,
+    save_product_profile,
+)
 
 app = FastAPI(title="Lead Generation Dashboard")
 templates = Jinja2Templates(directory="templates")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
+CRM_STAGES = ["New Lead", "Contacted", "Replied", "Meeting Scheduled", "Won", "Lost"]
+PAGE_SIZE = 25
+MAX_CSV_BYTES = 2_000_000
+MAX_CSV_ROWS = 500
+
 init_db()  # ensures leads table exists on startup
 
 
 @app.get("/", response_class=HTMLResponse)
-def dashboard(request: Request, stage: str = None):
-    """Leads table, optionally filtered by CRM stage."""
-    leads = get_leads_by_stage(stage)
-    stages = ["New Lead", "Contacted", "Replied", "Meeting Scheduled", "Won", "Lost"]
+def dashboard(
+    request: Request,
+    stage: str = None,
+    q: str = "",
+    page: int = 1,
+    notice: str = None,
+    notice_type: str = "success",
+):
+    """Searchable, paginated CRM dashboard."""
+    search = q.strip()
+    total = count_leads(stage=stage, search=search)
+    page_count = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
+    page = min(max(page, 1), page_count)
+    leads = get_leads_by_stage(
+        stage=stage,
+        search=search,
+        limit=PAGE_SIZE,
+        offset=(page - 1) * PAGE_SIZE,
+    )
     return templates.TemplateResponse(
         request,
         "index.html",
-        {"leads": leads, "stages": stages, "current_stage": stage},
+        {
+            "leads": leads,
+            "stages": CRM_STAGES,
+            "current_stage": stage,
+            "q": q,
+            "page": page,
+            "page_count": page_count,
+            "total": total,
+            "stats": get_lead_stats(),
+            "notice": notice,
+            "notice_type": notice_type,
+        },
     )
+
+
+def _dashboard_notice(message: str, notice_type: str = "success"):
+    query = urlencode({"notice": message, "notice_type": notice_type})
+    return RedirectResponse(url=f"/?{query}", status_code=303)
+
+
+@app.post("/leads/import")
+async def import_leads(file: UploadFile = File(...)):
+    """Import a CSV of leads directly into the CRM without running LLM agents."""
+    if not file.filename or not file.filename.lower().endswith(".csv"):
+        return _dashboard_notice("Choose a CSV file to import.", "error")
+
+    content = await file.read(MAX_CSV_BYTES + 1)
+    await file.close()
+    if len(content) > MAX_CSV_BYTES:
+        return _dashboard_notice("CSV files must be 2 MB or smaller.", "error")
+
+    try:
+        reader = csv.DictReader(io.StringIO(content.decode("utf-8-sig")))
+        if not reader.fieldnames:
+            return _dashboard_notice("The CSV is empty or has no header row.", "error")
+
+        headers = {
+            header.strip().lower(): header
+            for header in reader.fieldnames
+            if header and header.strip()
+        }
+        required = {"business_name", "industry", "city"}
+        missing = sorted(required - headers.keys())
+        if missing:
+            return _dashboard_notice(
+                f"CSV is missing required columns: {', '.join(missing)}.", "error"
+            )
+
+        records = []
+        skipped = 0
+        for row_number, row in enumerate(reader, start=2):
+            if row_number > MAX_CSV_ROWS + 1:
+                return _dashboard_notice(
+                    f"Import up to {MAX_CSV_ROWS} CSV rows at a time.", "error"
+                )
+            values = {
+                name: (row.get(source_name) or "").strip()
+                for name, source_name in headers.items()
+            }
+            if not any(values.values()):
+                continue
+            if not all(values.get(field) for field in required):
+                skipped += 1
+                continue
+            records.append(
+                {
+                    "business_name": values["business_name"],
+                    "industry": values["industry"],
+                    "city": values["city"],
+                    "company_size": values.get("company_size") or None,
+                    "address": values.get("address") or None,
+                    "phone": values.get("phone") or None,
+                    "email": values.get("email") or None,
+                    "website": values.get("website") or None,
+                }
+            )
+    except (UnicodeDecodeError, csv.Error):
+        return _dashboard_notice(
+            "Could not read the CSV. Save it as UTF-8 and retry.", "error"
+        )
+
+    if not records:
+        return _dashboard_notice("No valid leads found in the CSV.", "error")
+
+    for record in records:
+        upsert_lead(record)
+
+    message = f"Processed {len(records)} leads. Existing business and city matches were updated."
+    if skipped:
+        message += f" Skipped {skipped} rows missing a business name, industry, or city."
+    return _dashboard_notice(message)
+
+
+@app.get("/leads/export")
+def export_leads(stage: str = None, q: str = ""):
+    """Download the currently filtered CRM records as a spreadsheet-friendly CSV."""
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    fields = (
+        "business_name",
+        "industry",
+        "city",
+        "company_size",
+        "address",
+        "phone",
+        "email",
+        "website",
+        "lead_score",
+        "confidence",
+        "qualification_status",
+        "crm_stage",
+    )
+    writer.writerow(fields)
+    for lead in get_leads_by_stage(stage=stage, search=q.strip()):
+        row = []
+        for field in fields:
+            value = lead.get(field)
+            text = "" if value is None else str(value)
+            if text.startswith(("=", "+", "-", "@", "\t", "\r")):
+                text = "'" + text
+            row.append(text)
+        writer.writerow(row)
+    return Response(
+        content="\ufeff" + output.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="leadscout-leads.csv"'},
+    )
+
+
+@app.post("/leads/{lead_id}/stage")
+def change_lead_stage(lead_id: int, stage: str = Form(...)):
+    if stage not in CRM_STAGES:
+        query = urlencode({"notice": "Choose a valid CRM stage.", "notice_type": "error"})
+        return RedirectResponse(url=f"/leads/{lead_id}?{query}", status_code=303)
+    existing_outcome = get_lead_outcome(lead_id)
+    if not update_lead_stage(lead_id, stage):
+        return HTMLResponse("Lead not found", status_code=404)
+    outcome = {"Won": "won", "Lost": "lost"}.get(stage, "open")
+    if outcome != "open" or existing_outcome:
+        record_lead_outcome(
+            lead_id,
+            outcome,
+            existing_outcome.get("revenue", 0) if existing_outcome else 0,
+            existing_outcome.get("notes", "") if existing_outcome else "",
+        )
+    query = urlencode({"notice": "CRM stage updated."})
+    return RedirectResponse(url=f"/leads/{lead_id}?{query}", status_code=303)
 
 
 @app.get("/leads/{lead_id}", response_class=HTMLResponse)
@@ -52,30 +261,59 @@ def lead_detail(request: Request, lead_id: int):
     return templates.TemplateResponse(
         request,
         "lead_detail.html",
-        {"lead": lead, "state": state},
+        {
+            "lead": lead,
+            "state": state,
+            "stages": CRM_STAGES,
+            "activity": get_lead_activity(lead_id),
+            "outcome": get_lead_outcome(lead_id),
+            "completeness": research_completeness(state),
+            "score_history": get_score_history(lead_id),
+            "hypotheses": get_opportunity_hypotheses(lead_id),
+            "notice": request.query_params.get("notice"),
+            "notice_type": request.query_params.get("notice_type", "success"),
+        },
     )
 
 
 @app.get("/run", response_class=HTMLResponse)
 def run_form(request: Request):
     """Form to trigger a new CSV-based pipeline run."""
-    return templates.TemplateResponse(request, "run.html", {"result": None})
+    return templates.TemplateResponse(
+        request, "run.html", {"result": None, "lead_source": LEAD_SOURCE}
+    )
 
 
 @app.post("/run", response_class=HTMLResponse)
 def run_submit(
     request: Request,
-    industry: str = Form(...),
-    city: str = Form(...),
+    industry: str = Form(..., min_length=1, max_length=120),
+    city: str = Form(..., min_length=1, max_length=120),
     csv_path: str = Form("data/sample_leads.csv"),
-    limit: int = Form(5),
+    limit: int = Form(5, ge=1, le=100),
 ):
     """
-    Runs the pipeline synchronously. Fine for a demo/small batch; for larger
-    batches you'd want a background task (e.g. FastAPI BackgroundTasks or
-    a proper task queue) so the request doesn't block/time out.
+    Runs bounded batches synchronously; import larger lists directly into the CRM.
     """
-    results = run_pipeline(industry=industry, city=city, csv_path=csv_path, limit=limit)
+    try:
+        results = run_pipeline(industry=industry, city=city, csv_path=csv_path, limit=limit)
+    except (RuntimeError, requests.RequestException, OSError, csv.Error) as error:
+        message = (
+            f"Lead source request failed ({type(error).__name__}). Check the API "
+            "configuration, quota, and network connection."
+            if isinstance(error, requests.RequestException)
+            else str(error)
+        )
+        return templates.TemplateResponse(
+            request,
+            "run.html",
+            {
+                "result": None,
+                "error": message,
+                "lead_source": LEAD_SOURCE,
+            },
+            status_code=400,
+        )
     summary = [
         {
             "name": r.get("business_name"),
@@ -84,7 +322,9 @@ def run_submit(
         }
         for r in results
     ]
-    return templates.TemplateResponse(request, "run.html", {"result": summary})
+    return templates.TemplateResponse(
+        request, "run.html", {"result": summary, "lead_source": LEAD_SOURCE}
+    )
 
 
 @app.get("/ask", response_class=HTMLResponse)
@@ -93,8 +333,295 @@ def ask_form(request: Request):
 
 
 @app.post("/ask", response_class=HTMLResponse)
-def ask_submit(request: Request, question: str = Form(...)):
+def ask_submit(request: Request, question: str = Form(..., min_length=3, max_length=500)):
     answer = ask_dashboard(question)
     return templates.TemplateResponse(
         request, "ask.html", {"answer": answer, "question": question}
     )
+
+
+@app.get("/campaigns", response_class=HTMLResponse)
+def campaigns_page(request: Request, notice: str = None, q: str = ""):
+    search = q.strip()
+    return templates.TemplateResponse(
+        request,
+        "campaigns.html",
+        {
+            "campaigns": get_campaigns(),
+            "leads": get_leads_by_stage(search=search, limit=500),
+            "lead_total": count_leads(search=search),
+            "q": q,
+            "notice": notice,
+        },
+    )
+
+
+@app.post("/campaigns")
+def campaign_create(
+    name: str = Form(..., min_length=2, max_length=120),
+    channel: str = Form(...),
+    lead_ids: list[int] = Form([]),
+):
+    if channel not in {"email", "linkedin", "whatsapp"}:
+        return RedirectResponse(
+            "/campaigns?" + urlencode({"notice": "Choose a valid draft channel."}),
+            status_code=303,
+        )
+    if not lead_ids or len(lead_ids) > 100:
+        return RedirectResponse(
+            "/campaigns?"
+            + urlencode({"notice": "Select between 1 and 100 leads for a campaign."}),
+            status_code=303,
+        )
+    leads = get_leads_by_ids(list(dict.fromkeys(lead_ids)))
+    if len(leads) != len(set(lead_ids)):
+        return RedirectResponse(
+            "/campaigns?" + urlencode({"notice": "One or more selected leads no longer exist."}),
+            status_code=303,
+        )
+    drafts = [dict(id=lead["id"], **build_campaign_draft(lead, channel)) for lead in leads]
+    campaign_id = create_campaign(name.strip(), channel, drafts)
+    return RedirectResponse(f"/campaigns/{campaign_id}", status_code=303)
+
+
+@app.get("/campaigns/{campaign_id}", response_class=HTMLResponse)
+def campaign_detail(request: Request, campaign_id: int, notice: str = None):
+    campaign = get_campaign(campaign_id)
+    if not campaign:
+        return HTMLResponse("Campaign not found", status_code=404)
+    return templates.TemplateResponse(
+        request, "campaign_detail.html", {"campaign": campaign, "notice": notice}
+    )
+
+
+@app.post("/campaigns/{campaign_id}/contacts/{lead_id}")
+def campaign_mark_contacted(campaign_id: int, lead_id: int):
+    if not mark_campaign_contacted(campaign_id, lead_id):
+        return HTMLResponse("Campaign contact not found", status_code=404)
+    return RedirectResponse(f"/campaigns/{campaign_id}?notice=Contact+logged", status_code=303)
+
+
+@app.post("/campaigns/{campaign_id}/follow-ups/{lead_id}/{step_index}")
+def campaign_followup_update(
+    campaign_id: int,
+    lead_id: int,
+    step_index: int,
+    status: str = Form(...),
+):
+    if status not in {"sent", "skipped", "draft"}:
+        return HTMLResponse("Invalid follow-up status", status_code=400)
+    if not update_followup_status(campaign_id, lead_id, step_index, status):
+        return HTMLResponse("Follow-up not found", status_code=404)
+    return RedirectResponse(f"/campaigns/{campaign_id}?notice=Follow-up+updated", status_code=303)
+
+
+@app.post("/campaigns/{campaign_id}/spend")
+def campaign_record_spend(campaign_id: int, spend: float = Form(..., ge=0)):
+    if not update_campaign_spend(campaign_id, spend):
+        return HTMLResponse("Campaign not found", status_code=404)
+    return RedirectResponse(f"/campaigns/{campaign_id}?notice=Spend+saved", status_code=303)
+
+
+@app.get("/analytics", response_class=HTMLResponse)
+def analytics_page(request: Request, notice: str = None, q: str = ""):
+    search = q.strip()
+    return templates.TemplateResponse(
+        request,
+        "analytics.html",
+        {
+            "analytics": get_analytics(),
+            "leads": get_leads_by_stage(search=search, limit=500),
+            "lead_total": count_leads(search=search),
+            "outcomes": get_lead_outcomes(),
+            "q": q,
+            "notice": notice,
+        },
+    )
+
+
+@app.post("/analytics/leads/{lead_id}")
+def analytics_record_outcome(
+    lead_id: int,
+    outcome: str = Form(...),
+    revenue: float = Form(0, ge=0),
+    notes: str = Form("", max_length=1000),
+):
+    if outcome not in {"won", "lost", "open"}:
+        return HTMLResponse("Choose won, lost, or open.", status_code=400)
+    if not record_lead_outcome(lead_id, outcome, revenue, notes.strip()):
+        return HTMLResponse("Lead not found", status_code=404)
+    if outcome in {"won", "lost"}:
+        update_lead_stage(lead_id, {"won": "Won", "lost": "Lost"}[outcome])
+    return RedirectResponse("/analytics?notice=Outcome+saved", status_code=303)
+
+
+@app.post("/analytics/adaptive/train")
+def analytics_train_adaptive():
+    result = train_adaptive_model()
+    message = result.get("message", result.get("status", "Training complete"))
+    return RedirectResponse("/analytics?" + urlencode({"notice": message}), status_code=303)
+
+
+@app.get("/monitoring", response_class=HTMLResponse)
+def monitoring_page(request: Request, notice: str = None, result: str = None):
+    return templates.TemplateResponse(
+        request,
+        "monitoring.html",
+        {"changes": get_recent_changes(), "notice": notice, "result": result},
+    )
+
+
+@app.post("/monitoring/check", response_class=HTMLResponse)
+def monitoring_check(request: Request):
+    result = check_monitored_websites()
+    summary = (
+        f"Checked {result['checked']} websites; detected {len(result['changed'])} changes; "
+        f"skipped {result['skipped']} leads without a website; encountered {len(result['errors'])} errors."
+    )
+    return templates.TemplateResponse(
+        request,
+        "monitoring.html",
+        {
+            "changes": get_recent_changes(),
+            "notice": summary,
+            "result": result,
+        },
+    )
+
+
+@app.get("/network", response_class=HTMLResponse)
+def network_page(request: Request, notice: str = None):
+    return templates.TemplateResponse(
+        request,
+        "network.html",
+        {"relations": get_company_relationships(), "notice": notice},
+    )
+
+
+@app.post("/network/refresh")
+def network_refresh():
+    relations = refresh_company_relationships()
+    return RedirectResponse(
+        "/network?" + urlencode({"notice": f"Rebuilt {len(relations)} evidence-based relationships."}),
+        status_code=303,
+    )
+
+
+def _split_profile_values(value: str) -> list[str]:
+    return list(
+        dict.fromkeys(
+            item.strip()
+            for item in value.replace("\n", ",").split(",")
+            if item.strip()
+        )
+    )
+
+
+@app.get("/signals", response_class=HTMLResponse)
+def signals_page(request: Request, notice: str = None):
+    return templates.TemplateResponse(
+        request,
+        "signals.html",
+        {
+            "signals": get_market_signals(),
+            "notice": notice,
+        },
+    )
+
+
+@app.post("/signals/refresh")
+def signals_refresh():
+    result = refresh_market_intelligence()
+    message = (
+        f"Reviewed {result['leads_reviewed']} leads, found "
+        f"{result['signals_found']} evidence-backed signal matches, and saved "
+        f"{result['new_signals']} new events."
+    )
+    if not result["signals_found"]:
+        message += " No signals were inferred because saved website text had no matching evidence."
+    return RedirectResponse(
+        "/signals?" + urlencode({"notice": message}), status_code=303
+    )
+
+
+@app.get("/opportunities", response_class=HTMLResponse)
+def opportunities_page(request: Request, notice: str = None):
+    profile = get_product_profile()
+    leads = get_leads_by_stage(limit=1000)
+    ranked = []
+    if profile:
+        for lead in leads:
+            ranked.append({**lead, "fit": product_fit(lead, profile)})
+        ranked.sort(key=lambda item: item["fit"]["score"], reverse=True)
+    return templates.TemplateResponse(
+        request,
+        "opportunities.html",
+        {
+            "profile": profile,
+            "ranked_leads": ranked,
+            "hypotheses": get_opportunity_hypotheses(limit=100),
+            "notice": notice,
+        },
+    )
+
+
+@app.post("/opportunities/profile")
+def opportunities_save_profile(
+    name: str = Form(..., min_length=2, max_length=120),
+    description: str = Form(..., min_length=10, max_length=3000),
+    capabilities: str = Form(""),
+    target_industries: str = Form(""),
+    target_sizes: str = Form(""),
+    problems_solved: str = Form(""),
+    technologies: str = Form(""),
+):
+    profile = {
+        "name": name.strip(),
+        "description": description.strip(),
+        "capabilities": _split_profile_values(capabilities)[:30],
+        "target_industries": _split_profile_values(target_industries)[:30],
+        "target_sizes": _split_profile_values(target_sizes)[:10],
+        "problems_solved": _split_profile_values(problems_solved)[:30],
+        "technologies": _split_profile_values(technologies)[:30],
+    }
+    save_product_profile(profile)
+    refresh_market_intelligence()
+    return RedirectResponse(
+        "/opportunities?" + urlencode({"notice": "Product profile saved; opportunity matches refreshed."}),
+        status_code=303,
+    )
+
+
+@app.get("/research", response_class=HTMLResponse)
+def research_page(request: Request):
+    leads = get_leads_by_stage(limit=1000)
+    research_rows = []
+    for lead in leads:
+        state = json.loads(lead["state_json"] or "{}")
+        research_rows.append(
+            {**lead, "completeness": research_completeness(state)}
+        )
+    research_rows.sort(key=lambda row: row["completeness"]["percent"])
+    return templates.TemplateResponse(
+        request,
+        "research.html",
+        {"leads": research_rows, "timeline": get_knowledge_timeline()},
+    )
+
+
+@app.get("/evaluation", response_class=HTMLResponse)
+def evaluation_page(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "evaluation.html",
+        {
+            "metrics": get_evaluation_metrics(),
+            "analytics": get_analytics(),
+        },
+    )
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(app, host="127.0.0.1", port=8000)

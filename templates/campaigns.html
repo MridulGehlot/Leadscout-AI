@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Campaigns · Leadflow{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">DRAFT-ONLY OUTREACH</p><h1>Campaigns</h1><p class="muted">Create personalized messages and follow-up plans. Nothing is sent automatically.</p></div>
+</section>
+{% if notice %}<div class="notice notice-error" role="status">{{ notice }}</div>{% endif %}
+<section class="detail-card detail-section">
+    <p class="eyebrow">NEW CAMPAIGN</p><h2>Choose your audience</h2>
+    <form class="search-form campaign-search" method="get" action="/campaigns"><label class="sr-only" for="campaign-search">Filter available leads</label><input id="campaign-search" type="search" name="q" value="{{ q }}" placeholder="Filter by business, industry, or city"><button class="button button-secondary" type="submit">Filter</button></form>
+    {% if leads %}
+    <form method="post" action="/campaigns">
+        <div class="form-grid">
+            <label>Campaign name<input name="name" required minlength="2" maxlength="120" placeholder="Spring outreach"></label>
+            <label>Draft channel<select name="channel"><option value="email">Email</option><option value="linkedin">LinkedIn</option><option value="whatsapp">WhatsApp</option></select></label>
+        </div>
+        <div class="selection-list">
+            {% for lead in leads %}
+            <label class="selection-row"><input type="checkbox" name="lead_ids" value="{{ lead.id }}"><span><strong>{{ lead.business_name }}</strong><small>{{ lead.industry or "Business" }} · {{ lead.city or "Unknown location" }}{% if lead.email %} · {{ lead.email }}{% endif %}</small></span><span class="muted">{% if lead.lead_score is not none %}Score {{ lead.lead_score }}{% else %}Unscored{% endif %}</span></label>
+            {% endfor %}
+        </div>
+        <p class="muted">Select up to 100 leads. Drafts are stored locally and must be reviewed and sent manually.{% if lead_total > 500 %} Showing the highest-ranked 500 of {{ lead_total }} matches; filter by business, industry, or city to find specific leads.{% endif %}</p>
+        <button class="button" type="submit">Create campaign drafts</button>
+    </form>
+    {% else %}<p class="muted">Import or discover leads before starting a campaign.</p>{% endif %}
+</section>
+<section class="detail-card detail-section">
+    <p class="eyebrow">CAMPAIGN LIBRARY</p><h2>Saved campaigns</h2>
+    {% if campaigns %}
+    <div class="table-wrap"><table class="leads-table"><thead><tr><th>Name</th><th>Channel</th><th>Drafts</th><th>Contacted</th><th>Created</th></tr></thead><tbody>
+    {% for campaign in campaigns %}<tr><td><a class="business-link" href="/campaigns/{{ campaign.id }}">{{ campaign.name }}</a></td><td>{{ campaign.channel|title }}</td><td>{{ campaign.lead_count }}</td><td>{{ campaign.contacted_count or 0 }}</td><td>{{ campaign.created_at[:10] }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="muted">Your saved campaigns will appear here.</p>{% endif %}
+</section>
+{% endblock %}

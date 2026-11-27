@@ -1,95 +1,166 @@
 {% extends "base.html" %}
-{% block title %}{{ lead.business_name }}{% endblock %}
+{% block title %}{{ lead.business_name }} · Leadflow{% endblock %}
 {% block content %}
-    <a href="/">&larr; Back to leads</a>
-    <h1>{{ lead.business_name }}</h1>
-    <p>{{ lead.industry }} &middot; {{ lead.city }} &middot; <span class="stage-badge">{{ lead.crm_stage }}</span></p>
+    <a class="back-link" href="/">← Back to leads</a>
+    {% if notice %}<div class="notice notice-{{ notice_type }}" role="status">{{ notice }}</div>{% endif %}
+    <section class="detail-heading">
+        <div>
+            <p class="eyebrow">{{ lead.industry or "BUSINESS" }}{% if lead.city %} · {{ lead.city }}{% endif %}</p>
+            <h1>{{ lead.business_name }}</h1>
+            <div class="contact-line">
+                {% if lead.phone %}<a href="tel:{{ lead.phone }}">{{ lead.phone }}</a>{% endif %}
+                {% if lead.address %}<span>{{ lead.address }}</span>{% endif %}
+                {% if lead.website %}<a href="{{ lead.website }}" target="_blank" rel="noopener noreferrer">Visit website ↗</a>{% endif %}
+            </div>
+        </div>
+        <form class="stage-editor" method="post" action="/leads/{{ lead.id }}/stage">
+            <label for="stage">CRM stage</label>
+            <div>
+                <select id="stage" name="stage">
+                    {% for stage in stages %}
+                    <option value="{{ stage }}" {{ 'selected' if lead.crm_stage == stage else '' }}>{{ stage }}</option>
+                    {% endfor %}
+                </select>
+                <button class="button button-secondary button-small" type="submit">Update</button>
+            </div>
+        </form>
+    </section>
 
-    <div class="card">
-        <h2>Score: {{ lead.lead_score if lead.lead_score is not none else "-" }}/100</h2>
-        {% if state.lead_score and state.lead_score.reasons %}
-        <ul class="plain-list">
-            {% for reason in state.lead_score.reasons %}
-                <li>{{ reason }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
+    <div class="detail-grid">
+        <section class="detail-card score-card">
+            <p class="eyebrow">LEAD SCORE</p>
+            <div class="score-display">{{ lead.lead_score if lead.lead_score is not none else "—" }}<small>/100</small></div>
+            {% if state.lead_score and state.lead_score.reasons %}
+            <h3>Why this score</h3>
+            <ul class="detail-list">
+                {% for reason in state.lead_score.reasons %}<li>{{ reason }}</li>{% endfor %}
+            </ul>
+            {% else %}<p class="muted">Run lead research to generate a score and recommendations.</p>{% endif %}
+            <p class="confidence-line">Evidence confidence: <strong>{% if lead.confidence is not none %}{{ (lead.confidence * 100)|round|int }}%{% else %}Not assessed{% endif %}</strong></p>
+            <p class="confidence-line">Qualification: <strong class="qualification-{{ lead.qualification_status or 'review' }}">{{ (lead.qualification_status or 'review')|title }}</strong></p>
+            {% if lead.adaptive_score is not none %}<p class="confidence-line">Adaptive score: <strong>{{ lead.adaptive_score }}/100</strong></p>{% endif %}
+        </section>
+
+        <section class="detail-card">
+            <p class="eyebrow">BUSINESS PROFILE</p>
+            {% if state.profile %}
+            <div class="profile-facts">
+                {% if state.profile.services %}<div><small>Services</small><span>{{ state.profile.services | join(", ") }}</span></div>{% endif %}
+                {% if state.profile.num_branches %}<div><small>Branches</small><span>{{ state.profile.num_branches }}</span></div>{% endif %}
+                {% if state.profile.google_rating %}<div><small>Google rating</small><span>{{ state.profile.google_rating }}{% if state.profile.google_review_count %} · {{ state.profile.google_review_count }} reviews{% endif %}</span></div>{% endif %}
+                {% if state.profile.tech_stack %}<div><small>Technology</small><span>{{ state.profile.tech_stack | join(", ") }}</span></div>{% endif %}
+                {% if state.profile.contact_methods %}<div><small>Contact options</small><span>{{ state.profile.contact_methods | join(", ") }}</span></div>{% endif %}
+                {% if not state.profile.services and not state.profile.num_branches and not state.profile.google_rating and not state.profile.tech_stack and not state.profile.contact_methods %}<p class="muted">No profile information found yet.</p>{% endif %}
+            </div>
+            {% else %}<p class="muted">Business research has not been run for this lead.</p>{% endif %}
+        </section>
     </div>
+
+    <section class="detail-card detail-section">
+        <div class="section-heading">
+            <div><p class="eyebrow">ADAPTIVE RESEARCH</p><h2>Research completeness</h2></div>
+            <strong class="completeness-score">{{ completeness.percent }}%</strong>
+        </div>
+        <div class="completeness-track"><i style="width: {{ completeness.percent }}%"></i></div>
+        <div class="research-checks">{% for check in completeness.checks %}<span class="{{ 'check-complete' if check.complete else 'check-open' }}">{{ '✓' if check.complete else '!' }} {{ check.name }}</span>{% endfor %}</div>
+        {% if completeness.next_actions %}<details class="research-actions"><summary>Suggested next actions · bounded plan</summary><ul class="detail-list">{% for action in completeness.next_actions %}<li>{{ action }}</li>{% endfor %}</ul></details>{% else %}<p class="muted">The available-field checklist is complete; accuracy still depends on source verification.</p>{% endif %}
+    </section>
+
+    {% if state.buying_signals or state.research_gaps or state.evidence %}
+    <section class="detail-card detail-section">
+        <p class="eyebrow">EVIDENCE & QUALIFICATION</p><h2>Why this lead is here</h2>
+        {% if state.qualification and state.qualification.reasons %}<p class="muted">{{ state.qualification.reasons|join(" · ") }}</p>{% endif %}
+        {% if state.buying_signals %}<h3>Buying signals</h3><div class="insight-list">{% for signal in state.buying_signals %}<article class="insight-item"><span class="severity severity-medium">{{ (signal.confidence|default(0) * 100)|round|int }}%</span><div><strong>{{ signal.signal }}</strong><p>{{ signal.evidence }}</p><small>{{ signal.source }}</small></div></article>{% endfor %}</div>{% endif %}
+        {% if state.research_gaps %}<h3 class="followup-heading">Research gaps</h3><ul class="detail-list">{% for gap in state.research_gaps %}<li>{{ gap }}</li>{% endfor %}</ul>{% endif %}
+        {% if state.evidence %}<details class="outreach-draft"><summary>{{ state.evidence|length }} source observations</summary><ul class="detail-list">{% for item in state.evidence %}<li><strong>{{ item.claim }}</strong> · {{ item.source }} · {{ (item.confidence|default(0) * 100)|round|int }}%{% if item.verified %} · verified source{% endif %}{% if item.snippet %}<br><span class="muted">{{ item.snippet }}</span>{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if hypotheses %}
+    <section class="detail-card detail-section">
+        <p class="eyebrow">CAUTIOUS INFERENCE</p><h2>Opportunity hypotheses</h2>
+        <p class="muted">Inferences from observed signals; not confirmed company needs.</p>
+        <div class="hypothesis-grid">{% for item in hypotheses %}<article class="hypothesis-card"><div class="hypothesis-heading"><span class="verdict-{{ item.verdict }}">{{ item.verdict|replace('_', ' ')|title }}</span><span>{{ (item.confidence * 100)|round|int }}%</span></div><h3>{{ item.opportunity }}</h3><p>{{ item.rationale }}</p><blockquote>{{ item.supporting_evidence|join(" · ") }}</blockquote>{% if item.contradicting_evidence %}<p class="counter-evidence">Counter-evidence: {{ item.contradicting_evidence|join(" · ") }}</p>{% endif %}<p><strong>Next:</strong> {{ item.recommendation }}</p><a href="{{ item.event_source }}" target="_blank" rel="noopener noreferrer">Review source ↗</a></article>{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    {% if state.audit %}
+    <section class="detail-card detail-section">
+        <p class="eyebrow">WEBSITE REVIEW</p><h2>Website audit</h2>
+        <div class="detail-columns">
+            {% if state.audit.seo_issues %}<div><h3>SEO opportunities</h3><ul class="detail-list">{% for item in state.audit.seo_issues %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endif %}
+            {% if state.audit.conversion_opportunities %}<div><h3>Conversion opportunities</h3><ul class="detail-list">{% for item in state.audit.conversion_opportunities %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endif %}
+            {% if state.audit.trust_signals_missing %}<div><h3>Trust signals to add</h3><ul class="detail-list">{% for item in state.audit.trust_signals_missing %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endif %}
+        </div>
+    </section>
+    {% endif %}
 
     {% if state.pain_points %}
-    <div class="card">
-        <h2>Pain Points</h2>
-        <ul class="plain-list">
+    <section class="detail-card detail-section">
+        <p class="eyebrow">RESEARCH FINDINGS</p><h2>Potential pain points</h2>
+        <div class="insight-list">
             {% for p in state.pain_points %}
-                <li>
-                    <span class="severity-{{ p.severity }}">[{{ p.severity|upper }}]</span>
-                    {{ p.issue }} <br>
-                    <small>{{ p.evidence }}</small>
-                </li>
+            <article class="insight-item">
+                <span class="severity severity-{{ p.severity }}">{{ p.severity|default("unknown")|upper }}</span>
+                <div><strong>{{ p.issue }}</strong><p>{{ p.evidence }}</p></div>
+            </article>
             {% endfor %}
-        </ul>
-    </div>
+        </div>
+    </section>
     {% endif %}
 
     {% if state.opportunities %}
-    <div class="card">
-        <h2>Opportunities</h2>
-        <ul class="plain-list">
+    <section class="detail-card detail-section">
+        <p class="eyebrow">RECOMMENDED NEXT STEPS</p><h2>Growth opportunities</h2>
+        <div class="opportunity-grid">
             {% for o in state.opportunities %}
-                <li><strong>{{ o.action }}</strong> ({{ o.estimated_impact }} impact) &mdash; {{ o.rationale }}</li>
+            <article class="opportunity-card"><span class="impact-label">{{ o.estimated_impact|default("Potential") }} impact</span><h3>{{ o.action }}</h3><p>{{ o.rationale }}</p></article>
             {% endfor %}
-        </ul>
-    </div>
+        </div>
+    </section>
     {% endif %}
 
     {% if state.competitors %}
-    <div class="card">
-        <h2>Competitors</h2>
-        <ul class="plain-list">
+    <section class="detail-card detail-section">
+        <p class="eyebrow">LOCAL LANDSCAPE</p><h2>Competitor insights</h2>
+        <div class="opportunity-grid">
             {% for c in state.competitors %}
-                <li>
-                    <strong>{{ c.competitor_name }}</strong><br>
-                    {% for a in c.advantages_over_lead %}
-                        <small>&bull; {{ a }}</small><br>
-                    {% endfor %}
-                </li>
+            <article class="opportunity-card"><h3>{{ c.competitor_name }}</h3>{% if c.competitor_url %}<a href="{{ c.competitor_url }}" target="_blank" rel="noopener noreferrer">Visit website ↗</a>{% endif %}
+                {% if c.advantages_over_lead %}<ul class="detail-list">{% for advantage in c.advantages_over_lead %}<li>{{ advantage }}</li>{% endfor %}</ul>{% endif %}
+            </article>
             {% endfor %}
-        </ul>
-    </div>
+        </div>
+    </section>
     {% endif %}
 
     {% if state.proposal %}
-    <div class="card">
-        <h2>Proposal</h2>
+    <section class="detail-card detail-section">
+        <p class="eyebrow">PERSONALIZED PLAN</p><h2>Proposal</h2>
         <p>{{ state.proposal.summary }}</p>
-        <ul class="plain-list">
-            {% for s in state.proposal.recommended_services %}
-                <li>{{ s }}</li>
-            {% endfor %}
-        </ul>
-    </div>
+        {% if state.proposal.recommended_services %}<ul class="detail-list">{% for service in state.proposal.recommended_services %}<li>{{ service }}</li>{% endfor %}</ul>{% endif %}
+    </section>
     {% endif %}
 
     {% if state.outreach %}
-    <div class="card">
-        <h2>Outreach Drafts</h2>
-        <h3>Email</h3>
-        <pre class="outreach-text">{{ state.outreach.email }}</pre>
-        <h3>LinkedIn</h3>
-        <pre class="outreach-text">{{ state.outreach.linkedin_message }}</pre>
-        <h3>WhatsApp</h3>
-        <pre class="outreach-text">{{ state.outreach.whatsapp_message }}</pre>
-    </div>
+    <section class="detail-card detail-section">
+        <p class="eyebrow">READY TO PERSONALIZE</p><h2>Outreach drafts</h2>
+        {% for channel, message in [('Email', state.outreach.email), ('LinkedIn', state.outreach.linkedin_message), ('WhatsApp', state.outreach.whatsapp_message)] %}
+            {% if message %}<details class="outreach-draft"><summary>{{ channel }}</summary><pre>{{ message }}</pre></details>{% endif %}
+        {% endfor %}
+    </section>
     {% endif %}
 
     {% if state.errors %}
-    <div class="card">
-        <h2>Notes / Errors</h2>
-        <ul class="plain-list">
-            {% for e in state.errors %}
-                <li>{{ e }}</li>
-            {% endfor %}
-        </ul>
-    </div>
+    <section class="detail-card detail-section">
+        <p class="eyebrow">RUN NOTES</p><h2>Items to review</h2>
+        <ul class="detail-list">{% for error in state.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    </section>
     {% endif %}
+
+    <section class="detail-card detail-section">
+        <p class="eyebrow">LEAD MEMORY</p><h2>Recorded observations</h2>
+        {% if activity %}<div class="table-wrap"><table class="leads-table"><thead><tr><th>Field</th><th>Observation</th><th>Source</th><th>Seen</th></tr></thead><tbody>{% for item in activity %}<tr><td>{{ item.field|replace('_', ' ')|title }}</td><td>{{ item.value }}</td><td>{{ item.source or "CRM" }}</td><td>{{ item.observed_at[:10] }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">No observation history yet. Research runs and imports can add source-attributed observations.</p>{% endif %}
+        {% if outcome %}<p class="confidence-line">Outcome: <strong>{{ outcome.outcome|title }}</strong>{% if outcome.revenue %} · Recorded revenue {{ "%.2f"|format(outcome.revenue) }}{% endif %}</p>{% endif %}
+        {% if score_history %}<h3 class="followup-heading">Score history</h3><div class="score-history">{% for entry in score_history %}<article><strong>{{ entry.score }}</strong><span>{{ entry.reason }}</span><time>{{ entry.observed_at[:10] }}</time></article>{% endfor %}</div>{% endif %}
+    </section>
 {% endblock %}

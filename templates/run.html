@@ -1,44 +1,97 @@
 {% extends "base.html" %}
-{% block title %}Run Pipeline{% endblock %}
+{% block title %}Find leads · Leadflow{% endblock %}
 {% block content %}
-    <h1>Run Pipeline</h1>
-    <p style="color:#64748b; font-size:14px; margin-bottom:16px;">
-        Runs Lead Discovery through CRM Update (agents 1-10) for leads matching your CSV filters.
-        This can take a minute or two depending on lead count - the page will wait for it to finish.
-    </p>
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">DISCOVER &amp; RESEARCH</p>
+            <h1>Find new leads</h1>
+            <p class="muted">Research businesses, uncover opportunities, and prepare personalized outreach.</p>
+        </div>
+    </section>
 
-    <div class="card">
-        <form class="stacked" method="post" action="/run">
-            <label>Industry (must match a value in your CSV's industry column)</label>
-            <input type="text" name="industry" value="Dental Clinic" required>
+    <div class="workflow-grid">
+        <section class="form-panel">
+            <div class="section-title">
+                <span class="step-number">01</span>
+                <div><h2>Choose your search</h2><p>Tell us which businesses to look for.</p></div>
+            </div>
+            <form class="stacked" method="post" action="/run">
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="industry">Industry</label>
+                        <input id="industry" type="text" name="industry" value="Dental Clinic" placeholder="e.g. Dental Clinic" required maxlength="120">
+                        <small>{% if lead_source == 'csv' %}Must match the industry column in your CSV.{% else %}Used to search Google Places.{% endif %}</small>
+                    </div>
+                    <div class="field">
+                        <label for="city">City</label>
+                        <input id="city" type="text" name="city" value="Lahore" placeholder="e.g. Lahore" required maxlength="120">
+                    </div>
+                </div>
+                {% if lead_source == 'csv' %}
+                <div class="field">
+                    <label for="csv_path">Lead list CSV path</label>
+                    <input id="csv_path" type="text" name="csv_path" value="data/sample_leads.csv" required>
+                    <small>Path relative to the project folder. Use your own CSV or the included sample file.</small>
+                </div>
+                {% else %}
+                <div class="aside-note">
+                    <strong>Source: Google Places</strong>
+                    <p>Results are discovered from Google Places. Make sure your Google Places API key is configured.</p>
+                </div>
+                {% endif %}
+                <div class="field">
+                    <label for="limit">Maximum leads to research</label>
+                    <input id="limit" type="number" name="limit" value="5" min="1" max="100" required>
+                    <small>Up to 100 per run. Each lead makes multiple AI requests, so larger batches take longer.</small>
+                </div>
+                <button type="submit" class="button">✦ &nbsp;Run lead research</button>
+            </form>
+        </section>
 
-            <label>City</label>
-            <input type="text" name="city" value="Lahore" required>
-
-            <label>CSV path (relative to project root)</label>
-            <input type="text" name="csv_path" value="data/sample_leads.csv" required>
-
-            <label>Limit (max leads to process)</label>
-            <input type="number" name="limit" value="1" min="1" max="50" required>
-
-            <button type="submit">Run Pipeline</button>
-        </form>
+        <aside class="workflow-aside">
+            <div class="aside-card">
+                <p class="eyebrow">WHAT HAPPENS NEXT</p>
+                <ol class="steps-list">
+                    <li><span>1</span><div><strong>Find businesses</strong><small>Match your industry and location.</small></div></li>
+                    <li><span>2</span><div><strong>Research &amp; evaluate</strong><small>Review websites, opportunities, and fit.</small></div></li>
+                    <li><span>3</span><div><strong>Prepare outreach</strong><small>Score each lead and draft a tailored pitch.</small></div></li>
+                    <li><span>4</span><div><strong>Save to your CRM</strong><small>Keep results and follow-up details together.</small></div></li>
+                </ol>
+            </div>
+            <div class="aside-note">
+                <strong>Have a lead list already?</strong>
+                <p>Import up to 500 CSV rows from the Leads page. Imports are saved to your CRM without using AI credits.</p>
+                <a href="/">Go to leads →</a>
+            </div>
+        </aside>
     </div>
 
-    {% if result %}
-    <div class="card">
-        <h2>Run Results</h2>
-        <ul class="plain-list">
+    {% if error %}<div class="notice notice-error" role="alert">{{ error }}</div>{% endif %}
+    {% if result is not none %}
+    <section class="results-panel">
+        <div class="panel-heading">
+            <div><p class="eyebrow">RUN SUMMARY</p><h2>Research results</h2></div>
+            <a href="/" class="button button-secondary button-small">Open CRM →</a>
+        </div>
+        {% if result %}
+        <div class="result-list">
             {% for r in result %}
-                <li>
-                    <strong>{{ r.name }}</strong> &mdash; score: {{ r.score if r.score is not none else "failed" }}
-                    {% if r.errors %}
-                        <br><small style="color:#991b1b;">{{ r.errors | join(", ") }}</small>
-                    {% endif %}
-                </li>
+            <article class="result-item">
+                <span class="result-mark {{ 'result-mark-error' if r.errors else 'result-mark-success' }}">{{ '!' if r.errors else '✓' }}</span>
+                <div class="result-content">
+                    <strong>{{ r.name }}</strong>
+                    <small>{% if r.errors %}Research could not finish{% else %}Research complete{% endif %}</small>
+                    {% if r.errors %}<p class="result-error">{{ r.errors | join("; ") }}</p>{% endif %}
+                </div>
+                <span class="score-badge {% if r.score is not none %}score-{{ 'high' if r.score >= 70 else ('mid' if r.score >= 40 else 'low') }}{% endif %}">
+                    {{ r.score if r.score is not none else "—" }}{% if r.score is not none %}<small>/100</small>{% endif %}
+                </span>
+            </article>
             {% endfor %}
-        </ul>
-        <p style="margin-top:12px;"><a href="/">View all leads &rarr;</a></p>
-    </div>
+        </div>
+        {% else %}
+        <p class="muted">No matching businesses were found. Check your CSV filters and try again.</p>
+        {% endif %}
+    </section>
     {% endif %}
 {% endblock %}

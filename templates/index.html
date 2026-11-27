@@ -1,49 +1,167 @@
 {% extends "base.html" %}
-{% block title %}Leads{% endblock %}
+{% block title %}Leads · Leadflow{% endblock %}
 {% block content %}
-    <h1>Leads</h1>
+    <section class="dashboard-hero">
+        <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-pulse"></span> PROSPECTING INTELLIGENCE</p>
+            <h1>Your next great customer<br><span>starts with a signal.</span></h1>
+            <p>Discover, qualify, and understand every business in your pipeline.</p>
+            <div class="hero-actions">
+                <a href="/run" class="button"><span aria-hidden="true">⌖</span> Start new discovery <span aria-hidden="true">→</span></a>
+                <a href="/campaigns" class="button button-quiet">Open campaigns</a>
+            </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+            <div class="radar-rings"><i></i><i></i><i></i><span class="radar-center">✳</span><b class="radar-point radar-point-one"></b><b class="radar-point radar-point-two"></b></div>
+            <span class="radar-label radar-label-top">INTELLIGENCE ENGINE</span>
+            <span class="radar-label radar-label-bottom">EVIDENCE · SIGNAL · ACTION</span>
+        </div>
+    </section>
 
-    <div class="filters">
-        <a href="/" class="{{ 'active' if not current_stage else '' }}">All</a>
-        {% for s in stages %}
-            <a href="/?stage={{ s }}" class="{{ 'active' if current_stage == s else '' }}">{{ s }}</a>
-        {% endfor %}
-    </div>
-
-    {% if leads %}
-    <table class="leads-table">
-        <thead>
-            <tr>
-                <th>Business</th>
-                <th>Industry</th>
-                <th>City</th>
-                <th>Score</th>
-                <th>Stage</th>
-                <th>Website</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for lead in leads %}
-            <tr onclick="window.location='/leads/{{ lead.id }}'" class="clickable-row">
-                <td>{{ lead.business_name }}</td>
-                <td>{{ lead.industry or "-" }}</td>
-                <td>{{ lead.city or "-" }}</td>
-                <td>
-                    {% if lead.lead_score is not none %}
-                        <span class="score-badge score-{{ 'high' if lead.lead_score >= 70 else ('mid' if lead.lead_score >= 40 else 'low') }}">
-                            {{ lead.lead_score }}
-                        </span>
-                    {% else %}
-                        -
-                    {% endif %}
-                </td>
-                <td><span class="stage-badge">{{ lead.crm_stage }}</span></td>
-                <td>{{ lead.website or "-" }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-        <p class="empty-state">No leads yet. <a href="/run">Run the pipeline</a> to discover some.</p>
+    {% if notice %}
+    <div class="notice notice-{{ notice_type }}" role="status">{{ notice }}</div>
     {% endif %}
+
+    <section class="stats-grid" aria-label="Lead statistics">
+        <article class="stat-card">
+            <span class="stat-icon stat-icon-blue">◉</span>
+            <div><p>Total leads</p><strong>{{ stats.total }}</strong><small>Businesses in your workspace</small></div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon stat-icon-green">↗</span>
+            <div><p>High fit</p><strong>{{ stats.hot }}</strong><small>Lead score of 70 or higher</small></div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon stat-icon-cyan">✳</span>
+            <div><p>Buying signals</p><strong>{{ stats.buying_signals }}</strong><small>Detected in saved research</small></div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon stat-icon-violet">✓</span>
+            <div><p>Research complete</p><strong>{{ stats.researched }}</strong><small>Leads with a saved score</small></div>
+        </article>
+    </section>
+
+    <section class="pipeline-overview">
+        <div class="section-heading">
+            <div><p class="eyebrow">PIPELINE OVERVIEW</p><h2>Lead journey</h2></div>
+            <span class="subtle-meta">{{ stats.total }} total records</span>
+        </div>
+        <div class="pipeline-stages">
+            {% for s in stages %}
+            {% set stage_count = stats.stages.get(s, 0) %}
+            <a class="pipeline-stage" href="/?stage={{ s|urlencode }}">
+                <span class="pipeline-stage-name">{{ s }}</span>
+                <strong>{{ stage_count }}</strong>
+                <span class="pipeline-track"><i style="width: {{ ((stage_count / stats.total * 100) if stats.total else 0)|round }}%"></i></span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="import-card">
+        <div class="import-copy">
+            <span class="import-icon" aria-hidden="true">↥</span>
+            <div>
+                <h2>Import a lead list</h2>
+                <p>Upload a CSV to add up to 500 leads directly to your CRM. No AI run required.</p>
+            </div>
+        </div>
+        <form class="import-form" method="post" action="/leads/import" enctype="multipart/form-data">
+            <label class="sr-only" for="lead-csv">Choose a CSV file</label>
+            <input id="lead-csv" type="file" name="file" accept=".csv,text/csv" required>
+            <button type="submit" class="button button-secondary">Import CSV</button>
+        </form>
+        <p class="import-hint">Required columns: business_name, industry, city. Optional: company_size, address, phone, email, website.</p>
+    </section>
+
+    <section class="leads-panel">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">YOUR PROSPECTS</p>
+                <h2>Lead intelligence <span class="count-pill">{{ total }}</span></h2>
+                <p class="muted">Evidence-backed research, fit, and next-step signals.</p>
+            </div>
+            <form class="search-form" method="get" action="/">
+                {% if current_stage %}<input type="hidden" name="stage" value="{{ current_stage }}">{% endif %}
+                <label class="sr-only" for="lead-search">Search leads</label>
+                <input id="lead-search" type="search" name="q" value="{{ q }}" placeholder="Search leads...">
+                <button type="submit" class="button button-secondary">Search</button>
+            </form>
+        </div>
+        <div class="table-toolbar">
+            <span class="subtle-meta">{% if current_stage %}Filtered by {{ current_stage }}{% else %}All pipeline stages{% endif %}{% if q %} · “{{ q }}”{% endif %}</span>
+            <a class="button button-secondary button-small" href="/leads/export?stage={{ current_stage|urlencode }}&amp;q={{ q|urlencode }}">↓ &nbsp;Export CSV</a>
+        </div>
+
+        <nav class="filters" aria-label="Filter leads by stage">
+            <a href="/?q={{ q|urlencode }}" class="{{ 'active' if not current_stage else '' }}">All <span>{{ stats.total }}</span></a>
+            {% for s in stages %}
+                <a href="/?stage={{ s|urlencode }}&amp;q={{ q|urlencode }}" class="{{ 'active' if current_stage == s else '' }}">{{ s }} <span>{{ stats.stages.get(s, 0) }}</span></a>
+            {% endfor %}
+        </nav>
+
+        {% if leads %}
+        <div class="table-wrap">
+            <table class="leads-table">
+                <thead>
+                    <tr>
+                        <th>Business</th>
+                        <th>Company profile</th>
+                        <th>Signal</th>
+                        <th>Fit score</th>
+                        <th>Confidence</th>
+                        <th>Research</th>
+                        <th>Stage</th>
+                        <th><span class="sr-only">Open lead</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lead in leads %}
+                    <tr>
+                        <td>
+                            <div class="company-cell">
+                                <span class="company-avatar">{{ lead.business_name[:1]|upper }}</span>
+                                <span><a class="business-link" href="/leads/{{ lead.id }}">{{ lead.business_name }}</a><small class="cell-subtitle">{{ lead.phone or lead.email or "No direct contact saved" }}</small></span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="company-industry">{{ lead.industry or "Business" }}</span>
+                            <small class="cell-subtitle">{{ lead.city or "Location unknown" }}{% if lead.company_size %} · {{ lead.company_size|title }}{% endif %}</small>
+                        </td>
+                        <td>{% if lead.buying_signal %}<span class="signal-pill"><i></i>{{ lead.buying_signal }}</span>{% else %}<span class="muted">No signal found</span>{% endif %}</td>
+                        <td class="score-column">
+                            {% if lead.lead_score is not none %}
+                                <span class="score-cell score-text-{{ 'high' if lead.lead_score >= 80 else ('blue' if lead.lead_score >= 60 else ('mid' if lead.lead_score >= 40 else 'low')) }}">{{ lead.lead_score }}<small>/100</small></span>
+                                <span class="score-track"><i class="score-fill score-fill-{{ 'high' if lead.lead_score >= 80 else ('blue' if lead.lead_score >= 60 else ('mid' if lead.lead_score >= 40 else 'low')) }}" style="width: {{ lead.lead_score }}%"></i></span>
+                            {% else %}<span class="muted">Unscored</span>{% endif %}
+                        </td>
+                        <td>{% if lead.confidence is not none %}<span class="confidence-value">{{ (lead.confidence * 100)|round|int }}%</span><small class="cell-subtitle">Evidence confidence</small>{% else %}<span class="muted">—</span>{% endif %}</td>
+                        <td><span class="research-status {{ 'research-done' if lead.lead_score is not none else 'research-pending' }}"><i></i>{{ lead.research_status }}</span></td>
+                        <td><span class="stage-badge stage-{{ lead.crm_stage|lower|replace(' ', '-') }}">{{ lead.crm_stage }}</span></td>
+                        <td><a class="row-arrow" href="/leads/{{ lead.id }}" aria-label="View {{ lead.business_name }}">→</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination">
+            <span>Page {{ page }} of {{ page_count }}</span>
+            <div>
+                {% if page > 1 %}
+                <a class="button button-secondary button-small" href="/?page={{ page - 1 }}&amp;stage={{ current_stage|urlencode }}&amp;q={{ q|urlencode }}">← Previous</a>
+                {% endif %}
+                {% if page < page_count %}
+                <a class="button button-secondary button-small" href="/?page={{ page + 1 }}&amp;stage={{ current_stage|urlencode }}&amp;q={{ q|urlencode }}">Next →</a>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">◎</span>
+            <h3>{% if q or current_stage %}No matching leads{% else %}Your pipeline is ready{% endif %}</h3>
+            <p>{% if q or current_stage %}Try a different search or stage filter.{% else %}Import an existing CSV or discover your first batch of leads.{% endif %}</p>
+            {% if not q and not current_stage %}<a href="/run" class="button">Find your first leads</a>{% endif %}
+        </div>
+        {% endif %}
+    </section>
 {% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Market signals · LeadScout AI{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">EVIDENCE &amp; INVESTIGATION</p><h1>Market signals</h1><p class="muted">Dated events extracted from website text already saved in your CRM. Nothing is presented as a verified market fact without a source.</p></div>
+    <form method="post" action="/signals/refresh"><button class="button" type="submit">Analyze saved evidence</button></form>
+</section>
+{% if notice %}<div class="notice notice-success" role="status">{{ notice }}</div>{% endif %}
+<section class="detail-card detail-section">
+    <p class="eyebrow">SOURCE-ATTRIBUTED EVENTS</p><h2>Observed signal timeline</h2>
+    {% if signals %}
+    <div class="signal-timeline">
+        {% for signal in signals %}
+        <article class="signal-event">
+            <div class="signal-event-marker" aria-hidden="true"></div>
+            <div class="signal-event-head">
+                <div><span class="signal-type">{{ signal.signal_type|replace('_', ' ')|title }}</span><h3><a href="/leads/{{ signal.lead_id }}">{{ signal.business_name }}</a> <span class="muted">· {{ signal.city }}</span></h3></div>
+                <time datetime="{{ signal.observed_at }}">{{ signal.observed_at[:10] }}</time>
+            </div>
+            <p class="signal-evidence">{{ signal.evidence }}</p>
+            <p>{{ signal.business_implication }}</p>
+            <div class="evidence-meta"><a href="{{ signal.source }}" target="_blank" rel="noopener noreferrer">Open source ↗</a><span>Rule match · {{ (signal.confidence * 100)|round|int }}% extraction confidence</span></div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><span class="empty-icon" aria-hidden="true">✳</span><h3>No evidence-backed signals recorded</h3><p>Signals are extracted from saved website research, not generated from the sample company names. Research leads first, then analyze saved evidence.</p><a class="button button-secondary" href="/run">Research leads</a></div>
+    {% endif %}
+</section>
+{% endblock %}

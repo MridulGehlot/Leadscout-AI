@@ -18,6 +18,9 @@ query it in SQL - the prompt below tells the model that column exists so it
 can use JSON_EXTRACT when needed.
 """
 
+import sqlite3
+from pathlib import Path
+
 from langchain_community.utilities import SQLDatabase
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
@@ -57,6 +60,47 @@ def _clean_sql(raw: str) -> str:
     return text.strip().rstrip(";")
 
 
+def execute_read_only_sql(query: str, max_rows: int = 500) -> str:
+    """Run a bounded, read-only query against the leads table only."""
+    statement = query.strip()
+    if len(statement) > 4000 or not statement:
+        raise ValueError("The generated SQL query is empty or too long.")
+    if statement.split(None, 1)[0].upper() not in {"SELECT", "WITH"}:
+        raise ValueError("Only read-only SELECT queries are allowed.")
+
+    def authorize(action, arg1, arg2, *context):
+        if len(context) != 2:
+            return sqlite3.SQLITE_DENY
+        if action in {
+            sqlite3.SQLITE_SELECT,
+            sqlite3.SQLITE_RECURSIVE,
+        }:
+            return sqlite3.SQLITE_OK
+        if action == sqlite3.SQLITE_READ and arg1 == "leads":
+            return sqlite3.SQLITE_OK
+        if action == sqlite3.SQLITE_FUNCTION and (arg2 or "").lower() != "load_extension":
+            return sqlite3.SQLITE_OK
+        return sqlite3.SQLITE_DENY
+
+    uri = f"{Path(DB_PATH).resolve().as_uri()}?mode=ro"
+    conn = sqlite3.connect(uri, uri=True)
+    conn.row_factory = sqlite3.Row
+    try:
+        conn.set_authorizer(authorize)
+        conn.set_progress_handler(lambda: 1, 20000)
+        cursor = conn.execute(statement)
+        rows = [dict(row) for row in cursor.fetchmany(max_rows + 1)]
+        truncated = len(rows) > max_rows
+        if truncated:
+            rows = rows[:max_rows]
+        result = repr(rows)
+        if truncated:
+            result += f"\nResult truncated to {max_rows} rows."
+        return result[:12000]
+    finally:
+        conn.close()
+
+
 # Turns the raw SQL result back into a plain-English answer.
 ANSWER_PROMPT = ChatPromptTemplate.from_messages([
     ("system",
@@ -81,7 +125,7 @@ def ask_dashboard(question: str) -> str:
     sql_query = _clean_sql(raw_sql)
 
     # 2. Execute SQL
-    raw_result = db.run(sql_query)
+    raw_result = execute_read_only_sql(sql_query)
 
     # 3. Raw result -> natural language answer
     answer_chain = ANSWER_PROMPT | llm | StrOutputParser()

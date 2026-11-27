@@ -14,13 +14,18 @@ the initial discovery-to-outreach run.
 """
 
 from langgraph.graph import StateGraph, END
+from datetime import datetime, timezone
+import os
+from time import perf_counter
 
 from state import LeadState
-from database import init_db
+from database import init_db, record_evaluation_run, upsert_lead
+from telemetry import begin_metrics, end_metrics
 
 from agents.lead_discovery import run_lead_discovery
 from agents.business_research import run_business_research
 from agents.website_audit import run_website_audit
+from agents.intelligence import run_lead_intelligence
 from agents.competitor_analysis import run_competitor_analysis
 from agents.pain_point_detection import run_pain_point_detection
 from agents.opportunity_estimation import run_opportunity_estimation
@@ -36,6 +41,7 @@ def build_graph():
 
     graph.add_node("business_research", run_business_research)
     graph.add_node("website_audit", run_website_audit)
+    graph.add_node("lead_intelligence", run_lead_intelligence)
     graph.add_node("competitor_analysis", run_competitor_analysis)
     graph.add_node("pain_point_detection", run_pain_point_detection)
     graph.add_node("opportunity_estimation", run_opportunity_estimation)
@@ -46,7 +52,8 @@ def build_graph():
 
     graph.set_entry_point("business_research")
     graph.add_edge("business_research", "website_audit")
-    graph.add_edge("website_audit", "competitor_analysis")
+    graph.add_edge("website_audit", "lead_intelligence")
+    graph.add_edge("lead_intelligence", "competitor_analysis")
     graph.add_edge("competitor_analysis", "pain_point_detection")
     graph.add_edge("pain_point_detection", "opportunity_estimation")
     graph.add_edge("opportunity_estimation", "lead_scoring")
@@ -60,26 +67,50 @@ def build_graph():
 
 # --- Full pipeline runner: discovery -> graph per lead ---
 def run_pipeline(industry: str, city: str, csv_path: str = None, limit: int = 20):
-    init_db()  # creates the leads table if it doesn't exist yet
-
-    leads = run_lead_discovery(industry=industry, city=city, csv_path=csv_path, limit=limit)
-    print(f"Discovered {len(leads)} leads for '{industry}' in '{city}'.")
-
-    compiled_graph = build_graph()
+    started_at = datetime.now(timezone.utc).isoformat()
+    started = perf_counter()
+    metrics, token = begin_metrics()
+    leads = []
     processed = []
+    try:
+        init_db()
+        leads = run_lead_discovery(
+            industry=industry, city=city, csv_path=csv_path, limit=limit
+        )
+        print(f"Discovered {len(leads)} leads for '{industry}' in '{city}'.")
 
-    for i, lead in enumerate(leads, start=1):
-        print(f"[{i}/{len(leads)}] Processing {lead.get('business_name')}...")
-        try:
-            result = compiled_graph.invoke(lead)
-            processed.append(result)
-            score = result.get("lead_score", {}).get("score")
-            print(f"    -> score: {score}, stage: {result.get('crm_stage')}")
-        except Exception as e:
-            print(f"    -> FAILED: {e}")
-            lead.setdefault("errors", []).append(str(e))
-            processed.append(lead)
-
+        compiled_graph = build_graph()
+        for i, lead in enumerate(leads, start=1):
+            print(f"[{i}/{len(leads)}] Processing {lead.get('business_name')}...")
+            try:
+                result = compiled_graph.invoke(lead)
+                processed.append(result)
+                score = result.get("lead_score", {}).get("score")
+                print(f"    -> score: {score}, stage: {result.get('crm_stage')}")
+            except Exception as e:
+                print(f"    -> FAILED: {e}")
+                lead.setdefault("errors", []).append(str(e))
+                lead.setdefault("crm_stage", "New Lead")
+                lead["crm_id"] = upsert_lead(lead)
+                processed.append(lead)
+    finally:
+        end_metrics(token)
+        input_rate = os.getenv("LLM_INPUT_USD_PER_1M")
+        output_rate = os.getenv("LLM_OUTPUT_USD_PER_1M")
+        cost = None
+        if input_rate is not None and output_rate is not None:
+            cost = (
+                metrics["input_tokens"] * float(input_rate)
+                + metrics["output_tokens"] * float(output_rate)
+            ) / 1_000_000
+        record_evaluation_run(
+            started_at=started_at,
+            leads_processed=len(processed),
+            leads_failed=sum(bool(lead.get("errors")) for lead in processed),
+            metrics=metrics,
+            duration_ms=round((perf_counter() - started) * 1000),
+            cost_usd=cost,
+        )
     return processed
 
 

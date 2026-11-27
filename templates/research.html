@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Research completeness · LeadScout AI{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">ADAPTIVE RESEARCH PLANNER</p><h1>Research gaps</h1><p class="muted">A bounded checklist that proposes the next useful steps from saved CRM evidence. It does not start background searches or consume API budget automatically.</p></div><a class="button button-secondary" href="/monitoring">Review website changes</a></section>
+<section class="detail-card detail-section">
+    <p class="eyebrow">COMPLETENESS REVIEW</p><h2>Companies that need more evidence</h2>
+    {% if leads %}
+    <div class="research-cards">
+        {% for lead in leads %}
+        <article class="research-card">
+            <div class="research-card-head"><div><a href="/leads/{{ lead.id }}"><strong>{{ lead.business_name }}</strong></a><small>{{ lead.industry }} · {{ lead.city }}</small></div><strong class="completeness-score">{{ lead.completeness.percent }}%</strong></div>
+            <div class="completeness-track"><i style="width: {{ lead.completeness.percent }}%"></i></div>
+            <div class="research-checks">{% for check in lead.completeness.checks %}<span class="{{ 'check-complete' if check.complete else 'check-open' }}">{{ '✓' if check.complete else '!' }} {{ check.name }}</span>{% endfor %}</div>
+            {% if lead.completeness.next_actions %}<details><summary>Next research actions · budget {{ lead.completeness.budget.planned_actions }}/{{ lead.completeness.budget.maximum_actions }}</summary><ul>{% for action in lead.completeness.next_actions %}<li>{{ action }}</li>{% endfor %}</ul></details>{% else %}<p class="muted">Checklist complete based on available fields. This is not a guarantee of data accuracy.</p>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}<div class="empty-state"><h3>No saved leads to assess</h3><p>Import a list or discover leads to start a research plan.</p></div>{% endif %}
+</section>
+<section class="detail-card detail-section">
+    <p class="eyebrow">WHY NOW · TEMPORAL MEMORY</p><h2>Recent company changes</h2>
+    {% if timeline %}
+    <div class="signal-timeline">{% for item in timeline %}
+    <article class="signal-event timeline-{{ item.kind }}">
+        <div class="signal-event-marker" aria-hidden="true"></div>
+        <div class="signal-event-head"><div><span class="signal-type">{{ item.kind|title }}</span><h3><a href="/leads/{{ item.lead_id }}">{{ item.business_name }}</a> · {{ item.title }}</h3></div><time>{{ item.timestamp[:10] }}</time></div>
+        <p>{{ item.detail }}</p>
+        {% if item.source %}<div class="evidence-meta"><a href="{{ item.source }}" target="_blank" rel="noopener noreferrer">Source ↗</a><span>{{ (item.confidence * 100)|round|int }}% confidence</span></div>{% endif %}
+    </article>
+    {% endfor %}</div>
+    {% else %}<p class="muted">Research and score changes will build a dated timeline here.</p>{% endif %}
+</section>
+{% endblock %}

@@ -56,6 +56,33 @@ class Opportunity(TypedDict, total=False):
 class LeadScore(TypedDict, total=False):
     score: int  # 0-100
     reasons: List[str]
+    raw_score: int
+    confidence: float
+    confidence_factors: List[str]
+    adaptive_score: Optional[int]
+
+
+class Evidence(TypedDict, total=False):
+    claim: str
+    source: str
+    source_type: str
+    snippet: str
+    observed_at: str
+    verified: bool
+    confidence: float
+
+
+class BuyingSignal(TypedDict, total=False):
+    signal: str
+    category: str
+    evidence: str
+    source: str
+    confidence: float
+
+
+class Qualification(TypedDict, total=False):
+    status: Literal["qualified", "review", "disqualified"]
+    reasons: List[str]
 
 
 class Proposal(TypedDict, total=False):
@@ -84,9 +111,20 @@ class LeadState(TypedDict, total=False):
     phone: Optional[str]
     website: Optional[str]
     place_id: Optional[str]  # Google Places reference, if used
+    source: Optional[str]
+    source_reference: Optional[str]
+    place_evidence: List[Evidence]
+    business_status: Optional[str]
+    source_confidence: float
 
     # --- Agent 2: Business Research ---
     profile: BusinessProfile
+    site_observations: dict
+    evidence: List[Evidence]
+    buying_signals: List[BuyingSignal]
+    research_gaps: List[str]
+    qualification: Qualification
+    company_facts: dict
 
     # --- Agent 3: Website Audit ---
     audit: WebsiteAudit
@@ -114,6 +152,8 @@ class LeadState(TypedDict, total=False):
     crm_id: Optional[int]
     last_contacted_at: Optional[str]
     follow_up_draft: Optional[str]
+    memory: List[dict]
+    change_history: List[dict]
 
     # --- pipeline bookkeeping ---
     errors: List[str]  # non-fatal issues collected along the way, e.g. "no website found"

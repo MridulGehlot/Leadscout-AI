@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Opportunity explorer · LeadScout AI{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">PRODUCT–OPPORTUNITY MATCHING</p><h1>Opportunity explorer</h1><p class="muted">Rank saved leads against your product profile with visible, rule-based fit components.</p></div></section>
+{% if notice %}<div class="notice notice-success" role="status">{{ notice }}</div>{% endif %}
+<section class="detail-card detail-section">
+    <p class="eyebrow">IDEAL CUSTOMER PROFILE</p><h2>{% if profile %}Edit product profile{% else %}Describe your product{% endif %}</h2>
+    <p class="muted">This profile is stored locally. Matching is a transparent keyword-and-attribute heuristic, not a learned or semantic model.</p>
+    <form method="post" action="/opportunities/profile">
+        <div class="form-grid">
+            <label>Product or service name<input name="name" required minlength="2" maxlength="120" value="{{ profile.name if profile else '' }}" placeholder="Invoice automation platform"></label>
+            <label>Target company sizes<input name="target_sizes" value="{{ profile.target_sizes|join(', ') if profile else '' }}" placeholder="small, medium"></label>
+        </div>
+        <label class="profile-field">What does it do?<textarea name="description" rows="3" required minlength="10" maxlength="3000" placeholder="Describe the product and who it helps.">{{ profile.description if profile else '' }}</textarea></label>
+        <div class="form-grid">
+            <label>Capabilities<input name="capabilities" value="{{ profile.capabilities|join(', ') if profile else '' }}" placeholder="invoice capture, workflow automation"></label>
+            <label>Problems it solves<input name="problems_solved" value="{{ profile.problems_solved|join(', ') if profile else '' }}" placeholder="manual data entry, approval delays"></label>
+            <label>Target industries<input name="target_industries" value="{{ profile.target_industries|join(', ') if profile else '' }}" placeholder="Restaurant, Real Estate Agency"></label>
+            <label>Relevant technologies<input name="technologies" value="{{ profile.technologies|join(', ') if profile else '' }}" placeholder="accounting, ERP, cloud"></label>
+        </div>
+        <p class="muted">Separate list items with commas. A fit score is a prioritization aid—not proof of need, intent, or purchase likelihood.</p>
+        <button class="button" type="submit">Save profile &amp; rank leads</button>
+    </form>
+</section>
+{% if profile %}
+<section class="detail-card detail-section">
+    <div class="section-heading"><div><p class="eyebrow">RANKED MATCHES</p><h2>Product fit across saved leads</h2></div><span class="subtle-meta">{{ ranked_leads|length }} leads</span></div>
+    {% if ranked_leads %}
+    <div class="table-wrap"><table class="leads-table"><thead><tr><th>Company</th><th>Fit</th><th>Industry</th><th>Signal</th><th>Matched evidence terms</th></tr></thead><tbody>
+    {% for lead in ranked_leads %}
+    <tr><td><a class="business-link" href="/leads/{{ lead.id }}">{{ lead.business_name }}</a><small class="cell-subtitle">{{ lead.city }}</small></td><td><span class="score-cell score-text-{{ 'high' if lead.fit.score >= 80 else ('blue' if lead.fit.score >= 60 else ('mid' if lead.fit.score >= 40 else 'low')) }}">{{ lead.fit.score }}<small>/100</small></span><span class="score-track"><i class="score-fill score-fill-{{ 'high' if lead.fit.score >= 80 else ('blue' if lead.fit.score >= 60 else ('mid' if lead.fit.score >= 40 else 'low')) }}" style="width: {{ lead.fit.score }}%"></i></span></td><td>{{ lead.industry or "—" }}</td><td>{{ lead.buying_signal or "—" }}</td><td title="{{ lead.fit.evidence_basis }}">{{ lead.fit.matched_terms|join(", ") or "No product-specific terms matched saved evidence" }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="muted">Add leads to the CRM to compare product fit.</p>{% endif %}
+</section>
+{% endif %}
+<section class="detail-card detail-section">
+    <p class="eyebrow">CAUTIOUS INFERENCE</p><h2>Opportunity hypotheses</h2>
+    <p class="muted">These are hypotheses generated from stored signals. The skeptic check searches the same captured source excerpt for counter-evidence; it is not an independent source review.</p>
+    {% if hypotheses %}
+    <div class="hypothesis-grid">{% for item in hypotheses %}
+    <article class="hypothesis-card">
+        <div class="hypothesis-heading"><span class="verdict-{{ item.verdict }}">{{ item.verdict|replace('_', ' ')|title }}</span><span>{{ (item.confidence * 100)|round|int }}% heuristic confidence</span></div>
+        <h3>{{ item.opportunity }}</h3><p><a href="/leads/{{ item.lead_id }}">{{ item.business_name }}</a> · {{ item.signal_type|replace('_', ' ')|title }}</p>
+        <p>{{ item.rationale }}</p>
+        <details><summary>Evidence &amp; skeptic review</summary>
+            {% for evidence in item.supporting_evidence %}<blockquote>{{ evidence }}</blockquote>{% endfor %}
+            {% if item.contradicting_evidence %}<strong>Counter-evidence found</strong><ul>{% for evidence in item.contradicting_evidence %}<li>{{ evidence }}</li>{% endfor %}</ul>{% else %}<p>No counter-evidence phrase was detected in this same excerpt. This does not independently confirm the hypothesis.</p>{% endif %}
+            <p><strong>Next:</strong> {{ item.recommendation }}</p><a href="{{ item.event_source }}" target="_blank" rel="noopener noreferrer">Review source ↗</a>
+        </details>
+    </article>
+    {% endfor %}</div>
+    {% else %}<p class="muted">No hypotheses yet. Research websites, analyze saved evidence from Market Signals, and return here to review cautious inferences.</p><a class="button button-secondary" href="/signals">Open Market Signals</a>{% endif %}
+</section>
+{% endblock %}

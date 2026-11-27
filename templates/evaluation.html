@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Evaluation lab · LeadScout AI{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">MEASURE BEFORE YOU TRUST</p><h1>Evaluation lab</h1><p class="muted">Track evidence coverage and ranking outcomes against labels you entered manually.</p></div></section>
+<section class="stats-grid">
+    <article class="stat-card"><span class="stat-icon stat-icon-blue">▦</span><div><p>Scored leads</p><strong>{{ metrics.scored_leads }}</strong><small>Current CRM research scores</small></div></article>
+    <article class="stat-card"><span class="stat-icon stat-icon-violet">✓</span><div><p>Manually labeled</p><strong>{{ metrics.labeled_leads }}</strong><small>{{ metrics.positive_labels }} won · {{ metrics.negative_labels }} lost</small></div></article>
+    <article class="stat-card"><span class="stat-icon stat-icon-cyan">⌕</span><div><p>Evidence coverage</p><strong>{% if metrics.evidence_coverage is not none %}{{ (metrics.evidence_coverage * 100)|round|int }}%{% else %}—{% endif %}</strong><small>Scored leads with verified evidence</small></div></article>
+    <article class="stat-card"><span class="stat-icon stat-icon-green">↗</span><div><p>Precision@10</p><strong>{% if metrics.precision_at_10 is not none %}{{ (metrics.precision_at_10 * 100)|round|int }}%{% else %}—{% endif %}</strong><small>Among labeled leads, top {{ metrics.top_k }} ranked</small></div></article>
+</section>
+<section class="detail-card detail-section">
+    <p class="eyebrow">LABELED OUTCOME METRICS</p><h2>Ranking quality &amp; failure signals</h2>
+    <div class="evaluation-metrics">
+        <article><span>Recall@10</span><strong>{% if metrics.recall_at_10 is not none %}{{ (metrics.recall_at_10 * 100)|round|int }}%{% else %}—{% endif %}</strong><small>Won leads appearing in the labeled top 10</small></article>
+        <article><span>False positive rate</span><strong>{% if metrics.false_positive_rate is not none %}{{ (metrics.false_positive_rate * 100)|round|int }}%{% else %}—{% endif %}</strong><small>Lost labels with current score ≥ 70</small></article>
+        <article><span>Adaptive model</span><strong>{% if analytics.model %}{{ (analytics.model.accuracy * 100)|round|int }}%{% else %}—{% endif %}</strong><small>{% if analytics.model %}Training-set accuracy · {{ analytics.model.sample_count }} samples{% else %}Not trained{% endif %}</small></article>
+    </div>
+    <p class="evaluation-caveat">{{ metrics.note }} Precision and recall use only scored, manually labeled outcomes, not a held-out test set; small samples are highly uncertain. “Evidence coverage” means an evidence item was marked verified by the pipeline, not that a human independently audited it.</p>
+    <div class="hero-actions"><a class="button button-secondary" href="/analytics">Record deal outcomes</a><form method="post" action="/analytics/adaptive/train"><button class="button button-secondary" type="submit">Train adaptive scorer</button></form></div>
+</section>
+<section class="detail-card detail-section">
+    <p class="eyebrow">RESEARCH COST &amp; PERFORMANCE</p><h2>Recent pipeline runs</h2>
+    {% if analytics.runs %}<div class="table-wrap"><table class="leads-table"><thead><tr><th>Started</th><th>Provider</th><th>Processed</th><th>Failed</th><th>LLM calls</th><th>Tokens in/out</th><th>Duration</th><th>Estimated cost</th></tr></thead><tbody>
+    {% for run in analytics.runs %}<tr><td>{{ run.started_at[:19].replace('T', ' ') }}</td><td>{{ run.provider }}</td><td>{{ run.leads_processed }}</td><td>{{ run.leads_failed }}</td><td>{{ run.llm_calls }}</td><td>{{ run.input_tokens }}/{{ run.output_tokens }}</td><td>{{ run.duration_ms }} ms</td><td>{% if run.cost_usd is not none %}${{ "%.4f"|format(run.cost_usd) }}{% else %}Not configured{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="muted">Pipeline execution history will appear after a research run.</p>{% endif %}
+</section>
+{% endblock %}

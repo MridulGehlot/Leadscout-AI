@@ -1,24 +1,34 @@
 {% extends "base.html" %}
-{% block title %}Ask Dashboard{% endblock %}
+{% block title %}AI assistant · Leadflow{% endblock %}
 {% block content %}
-    <h1>Ask the Dashboard</h1>
-    <p style="color:#64748b; font-size:14px; margin-bottom:16px;">
-        Ask a natural-language question about your leads, e.g.
-        "Which leads have the highest score?" or "How many leads are in New Lead stage?"
-    </p>
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">YOUR CRM, IN PLAIN LANGUAGE</p>
+            <h1>AI assistant</h1>
+            <p class="muted">Ask a question about the leads saved in your workspace.</p>
+        </div>
+    </section>
 
-    <div class="card">
+    <section class="assistant-panel">
+        <div class="assistant-intro">
+            <span class="assistant-mark" aria-hidden="true">✦</span>
+            <div><h2>What would you like to know?</h2><p>Answers are based on the lead records in your CRM.</p></div>
+        </div>
         <form class="stacked" method="post" action="/ask">
-            <label>Your question</label>
-            <input type="text" name="question" value="{{ question or '' }}" required>
-            <button type="submit">Ask</button>
+            <label for="question">Your question</label>
+            <textarea id="question" name="question" rows="3" maxlength="500" placeholder="Which leads have the highest score?" required>{{ question or '' }}</textarea>
+            <div class="form-footer">
+                <small>Examples: “How many leads are new?” · “Which businesses are in Lahore?”</small>
+                <button type="submit" class="button">Ask assistant <span aria-hidden="true">→</span></button>
+            </div>
         </form>
-    </div>
+    </section>
 
     {% if answer %}
-    <div class="card">
-        <h2>Answer</h2>
-        <p>{{ answer }}</p>
-    </div>
+    <section class="answer-panel">
+        <p class="eyebrow">ANSWER</p>
+        <h2>{{ question }}</h2>
+        <p class="answer-text">{{ answer }}</p>
+    </section>
     {% endif %}
 {% endblock %}
