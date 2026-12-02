@@ -5,7 +5,7 @@
 {% if notice %}<div class="notice notice-success" role="status">{{ notice }}</div>{% endif %}
 <section class="detail-card detail-section">
     <h2>Check monitored leads</h2><p class="muted">This makes outbound requests to saved website URLs. Checks are manual; failed requests do not overwrite the last successful snapshot.</p>
-    <form method="post" action="/monitoring/check"><button class="button" type="submit">Check websites now</button></form>
+    <form method="post" action="/monitoring/check"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="button" type="submit">Check websites now</button></form>
     {% if result and result.errors %}<h3 class="followup-heading">Checks needing attention</h3><ul class="detail-list">{% for error in result.errors %}<li>{{ error.business_name }}: {{ error.error }}</li>{% endfor %}</ul>{% endif %}
     {% if result and result.changed %}<h3 class="followup-heading">Changed websites</h3><ul class="detail-list">{% for name in result.changed %}<li>{{ name }}</li>{% endfor %}</ul>{% endif %}
 </section>

@@ -16,21 +16,22 @@
                 <div><h2>Choose your search</h2><p>Tell us which businesses to look for.</p></div>
             </div>
             <form class="stacked" method="post" action="/run">
+                <input type="hidden" name="_csrf" value="{{ csrf_token }}">
                 <div class="field-grid">
                     <div class="field">
                         <label for="industry">Industry</label>
-                        <input id="industry" type="text" name="industry" value="Dental Clinic" placeholder="e.g. Dental Clinic" required maxlength="120">
+                        <input id="industry" type="text" name="industry" value="{{ industry }}" placeholder="e.g. Programming Coaching" required maxlength="120">
                         <small>{% if lead_source == 'csv' %}Must match the industry column in your CSV.{% else %}Used to search Google Places.{% endif %}</small>
                     </div>
                     <div class="field">
                         <label for="city">City</label>
-                        <input id="city" type="text" name="city" value="Lahore" placeholder="e.g. Lahore" required maxlength="120">
+                        <input id="city" type="text" name="city" value="{{ city }}" placeholder="e.g. Indore" required maxlength="120">
                     </div>
                 </div>
                 {% if lead_source == 'csv' %}
                 <div class="field">
                     <label for="csv_path">Lead list CSV path</label>
-                    <input id="csv_path" type="text" name="csv_path" value="data/sample_leads.csv" required>
+                    <input id="csv_path" type="text" name="csv_path" value="{{ csv_path }}" required>
                     <small>Path relative to the project folder. Use your own CSV or the included sample file.</small>
                 </div>
                 {% else %}
@@ -41,7 +42,7 @@
                 {% endif %}
                 <div class="field">
                     <label for="limit">Maximum leads to research</label>
-                    <input id="limit" type="number" name="limit" value="5" min="1" max="100" required>
+                    <input id="limit" type="number" name="limit" value="{{ limit }}" min="1" max="100" required>
                     <small>Up to 100 per run. Each lead makes multiple AI requests, so larger batches take longer.</small>
                 </div>
                 <button type="submit" class="button">✦ &nbsp;Run lead research</button>

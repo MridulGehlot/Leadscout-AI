@@ -14,6 +14,7 @@
             </div>
         </div>
         <form class="stage-editor" method="post" action="/leads/{{ lead.id }}/stage">
+            <input type="hidden" name="_csrf" value="{{ csrf_token }}">
             <label for="stage">CRM stage</label>
             <div>
                 <select id="stage" name="stage">
@@ -30,6 +31,13 @@
         <section class="detail-card score-card">
             <p class="eyebrow">LEAD SCORE</p>
             <div class="score-display">{{ lead.lead_score if lead.lead_score is not none else "—" }}<small>/100</small></div>
+            {% if state.lead_score and state.lead_score.category %}<p class="confidence-line">Temperature: <strong>{{ state.lead_score.category }}</strong></p>{% endif %}
+            {% if state.lead_score and state.lead_score.factor_breakdown %}
+            <h3>Factor breakdown</h3>
+            <ul class="detail-list">
+                {% for factor, points in state.lead_score.factor_breakdown.items() %}<li>{{ factor }}: {{ points }} points</li>{% endfor %}
+            </ul>
+            {% endif %}
             {% if state.lead_score and state.lead_score.reasons %}
             <h3>Why this score</h3>
             <ul class="detail-list">

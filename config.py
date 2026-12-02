@@ -5,6 +5,7 @@ directly — everything goes through here, so swapping providers later
 """
 
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from telemetry import callbacks_for_current_run
 
@@ -30,6 +31,7 @@ def get_llm(temperature: float = 0.3):
             model=os.getenv("GOOGLE_MODEL", "gemini-3.5-flash"),
             temperature=temperature,
             google_api_key=os.getenv("GOOGLE_API_KEY"),
+            max_retries=2,
             callbacks=callbacks_for_current_run(),
         )
     elif provider == "groq":
@@ -40,6 +42,7 @@ def get_llm(temperature: float = 0.3):
             temperature=temperature,
             api_key=os.getenv("GROQ_API_KEY"),
             default_headers={"User-Agent": "curl/8.7.1"},
+            max_retries=2,
             callbacks=callbacks_for_current_run(),
         )
     elif provider == "anthropic":
@@ -49,6 +52,7 @@ def get_llm(temperature: float = 0.3):
             model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"),
             temperature=temperature,
             api_key=os.getenv("ANTHROPIC_API_KEY"),
+            max_retries=2,
             callbacks=callbacks_for_current_run(),
         )
     elif provider == "openai":
@@ -58,6 +62,7 @@ def get_llm(temperature: float = 0.3):
             model=os.getenv("OPENAI_MODEL", "gpt-4o"),
             temperature=temperature,
             api_key=os.getenv("OPENAI_API_KEY"),
+            max_retries=2,
             callbacks=callbacks_for_current_run(),
         )
     else:
@@ -71,6 +76,22 @@ LEAD_SOURCE = os.getenv("LEAD_SOURCE", "csv")  # "csv" | "google_places"
 # --- CRM / storage ---
 # Currently using SQLite (temporary, while MySQL setup is being sorted out).
 DB_PATH = os.getenv("DB_PATH", "data/leads.db")
+WORKSPACE_DIR = os.getenv("WORKSPACE_DIR", str(Path(DB_PATH).parent / "workspaces"))
+AUTH_DB_PATH = os.getenv(
+    "AUTH_DB_PATH", str(Path(DB_PATH).parent / "auth.db")
+)
+
+# Authentication and password recovery.
+SESSION_SECRET = os.getenv("SESSION_SECRET", "")
+SESSION_HTTPS_ONLY = os.getenv("SESSION_HTTPS_ONLY", "false").strip().lower() == "true"
+PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+SMTP_HOST = os.getenv("SMTP_HOST", "")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+SMTP_USERNAME = os.getenv("SMTP_USERNAME", "")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+SMTP_FROM_EMAIL = os.getenv("SMTP_FROM_EMAIL", "")
+SMTP_STARTTLS = os.getenv("SMTP_STARTTLS", "true").strip().lower() == "true"
+SMTP_USE_SSL = os.getenv("SMTP_USE_SSL", "false").strip().lower() == "true"
 
 # MySQL settings kept here for when you switch back - just swap database.py
 # and dashboard_agent.py back to the MySQL versions, nothing else changes.

@@ -26,13 +26,14 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
 from config import get_llm, DB_PATH
+from database import get_db_path
 
 
 def get_sql_database() -> SQLDatabase:
     # Currently pointed at SQLite (temporary). To switch to MySQL later,
     # replace this URI with:
     #   f"mysql+mysqlconnector://{MYSQL_USER}:{MYSQL_PASSWORD}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}"
-    uri = f"sqlite:///{DB_PATH}"
+    uri = f"sqlite:///{get_db_path(DB_PATH)}"
     # include_tables restricts the agent to the leads table only - avoids it
     # wandering into other tables that might exist in the same database.
     return SQLDatabase.from_uri(uri, include_tables=["leads"])
@@ -82,7 +83,7 @@ def execute_read_only_sql(query: str, max_rows: int = 500) -> str:
             return sqlite3.SQLITE_OK
         return sqlite3.SQLITE_DENY
 
-    uri = f"{Path(DB_PATH).resolve().as_uri()}?mode=ro"
+    uri = f"{Path(get_db_path(DB_PATH)).resolve().as_uri()}?mode=ro"
     conn = sqlite3.connect(uri, uri=True)
     conn.row_factory = sqlite3.Row
     try:

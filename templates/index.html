@@ -67,6 +67,7 @@
             </div>
         </div>
         <form class="import-form" method="post" action="/leads/import" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf" value="{{ csrf_token }}">
             <label class="sr-only" for="lead-csv">Choose a CSV file</label>
             <input id="lead-csv" type="file" name="file" accept=".csv,text/csv" required>
             <button type="submit" class="button button-secondary">Import CSV</button>
@@ -83,6 +84,8 @@
             </div>
             <form class="search-form" method="get" action="/">
                 {% if current_stage %}<input type="hidden" name="stage" value="{{ current_stage }}">{% endif %}
+                <input type="hidden" name="sort" value="{{ sort }}">
+                {% if qualification %}<input type="hidden" name="qualification" value="{{ qualification }}">{% endif %}
                 <label class="sr-only" for="lead-search">Search leads</label>
                 <input id="lead-search" type="search" name="q" value="{{ q }}" placeholder="Search leads...">
                 <button type="submit" class="button button-secondary">Search</button>
@@ -90,13 +93,35 @@
         </div>
         <div class="table-toolbar">
             <span class="subtle-meta">{% if current_stage %}Filtered by {{ current_stage }}{% else %}All pipeline stages{% endif %}{% if q %} · “{{ q }}”{% endif %}</span>
-            <a class="button button-secondary button-small" href="/leads/export?stage={{ current_stage|urlencode }}&amp;q={{ q|urlencode }}">↓ &nbsp;Export CSV</a>
+            <form class="inline-form" method="get" action="/">
+                {% if current_stage %}<input type="hidden" name="stage" value="{{ current_stage }}">{% endif %}
+                {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+                <label>Sort
+                    <select name="sort">
+                        <option value="score_desc" {{ 'selected' if sort == 'score_desc' else '' }}>Highest score</option>
+                        <option value="score_asc" {{ 'selected' if sort == 'score_asc' else '' }}>Lowest score</option>
+                        <option value="name" {{ 'selected' if sort == 'name' else '' }}>Business name</option>
+                        <option value="city" {{ 'selected' if sort == 'city' else '' }}>City</option>
+                        <option value="newest" {{ 'selected' if sort == 'newest' else '' }}>Newest</option>
+                    </select>
+                </label>
+                <label>Qualification
+                    <select name="qualification">
+                        <option value="">All</option>
+                        <option value="qualified" {{ 'selected' if qualification == 'qualified' else '' }}>Qualified</option>
+                        <option value="review" {{ 'selected' if qualification == 'review' else '' }}>Review</option>
+                        <option value="disqualified" {{ 'selected' if qualification == 'disqualified' else '' }}>Disqualified</option>
+                    </select>
+                </label>
+                <button class="button button-secondary button-small" type="submit">Apply</button>
+            </form>
+            <a class="button button-secondary button-small" href="/leads/export?sort={{ sort|urlencode }}{% if current_stage %}&amp;stage={{ current_stage|urlencode }}{% endif %}{% if q %}&amp;q={{ q|urlencode }}{% endif %}{% if qualification %}&amp;qualification={{ qualification|urlencode }}{% endif %}">↓ &nbsp;Export CSV</a>
         </div>
 
         <nav class="filters" aria-label="Filter leads by stage">
-            <a href="/?q={{ q|urlencode }}" class="{{ 'active' if not current_stage else '' }}">All <span>{{ stats.total }}</span></a>
+            <a href="/?q={{ q|urlencode }}&amp;sort={{ sort|urlencode }}&amp;qualification={{ (qualification or '')|urlencode }}" class="{{ 'active' if not current_stage else '' }}">All <span>{{ stats.total }}</span></a>
             {% for s in stages %}
-                <a href="/?stage={{ s|urlencode }}&amp;q={{ q|urlencode }}" class="{{ 'active' if current_stage == s else '' }}">{{ s }} <span>{{ stats.stages.get(s, 0) }}</span></a>
+                <a href="/?stage={{ s|urlencode }}&amp;q={{ q|urlencode }}&amp;sort={{ sort|urlencode }}&amp;qualification={{ (qualification or '')|urlencode }}" class="{{ 'active' if current_stage == s else '' }}">{{ s }} <span>{{ stats.stages.get(s, 0) }}</span></a>
             {% endfor %}
         </nav>
 
@@ -148,10 +173,10 @@
             <span>Page {{ page }} of {{ page_count }}</span>
             <div>
                 {% if page > 1 %}
-                <a class="button button-secondary button-small" href="/?page={{ page - 1 }}&amp;stage={{ current_stage|urlencode }}&amp;q={{ q|urlencode }}">← Previous</a>
+                <a class="button button-secondary button-small" href="/?page={{ page - 1 }}{% if current_stage %}&amp;stage={{ current_stage|urlencode }}{% endif %}{% if q %}&amp;q={{ q|urlencode }}{% endif %}&amp;sort={{ sort|urlencode }}{% if qualification %}&amp;qualification={{ qualification|urlencode }}{% endif %}">← Previous</a>
                 {% endif %}
                 {% if page < page_count %}
-                <a class="button button-secondary button-small" href="/?page={{ page + 1 }}&amp;stage={{ current_stage|urlencode }}&amp;q={{ q|urlencode }}">Next →</a>
+                <a class="button button-secondary button-small" href="/?page={{ page + 1 }}{% if current_stage %}&amp;stage={{ current_stage|urlencode }}{% endif %}{% if q %}&amp;q={{ q|urlencode }}{% endif %}&amp;sort={{ sort|urlencode }}{% if qualification %}&amp;qualification={{ qualification|urlencode }}{% endif %}">Next →</a>
                 {% endif %}
             </div>
         </div>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070b16">
+    <meta name="referrer" content="no-referrer">
+    <title>{% block title %}Account · LeadScout AI{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="auth-shell">
+        <a class="auth-brand" href="/login">LeadScout <span>AI</span></a>
+        {% block content %}{% endblock %}
+        <p class="auth-footnote">Private workspace · Your CRM data is isolated to your account.</p>
+    </main>
+</body>
+</html>

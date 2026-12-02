@@ -15,10 +15,11 @@
             <div><h2>What would you like to know?</h2><p>Answers are based on the lead records in your CRM.</p></div>
         </div>
         <form class="stacked" method="post" action="/ask">
+            <input type="hidden" name="_csrf" value="{{ csrf_token }}">
             <label for="question">Your question</label>
             <textarea id="question" name="question" rows="3" maxlength="500" placeholder="Which leads have the highest score?" required>{{ question or '' }}</textarea>
             <div class="form-footer">
-                <small>Examples: “How many leads are new?” · “Which businesses are in Lahore?”</small>
+                <small>Examples: “How many leads are new?” · “Which businesses are in Indore?”</small>
                 <button type="submit" class="button">Ask assistant <span aria-hidden="true">→</span></button>
             </div>
         </form>

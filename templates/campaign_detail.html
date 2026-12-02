@@ -6,20 +6,35 @@
 <section class="page-heading"><div><p class="eyebrow">{{ campaign.channel|upper }} · DRAFT CAMPAIGN</p><h1>{{ campaign.name }}</h1><p class="muted">{{ campaign.leads|length }} prepared leads · No messages are sent automatically.</p></div></section>
 <section class="detail-card detail-section">
     <h2>Track campaign spend</h2>
-    <form class="inline-form" method="post" action="/campaigns/{{ campaign.id }}/spend"><label>Actual spend<input type="number" min="0" step="0.01" name="spend" value="{{ campaign.spend }}" required></label><button class="button button-secondary" type="submit">Save spend</button></form>
+    <form class="inline-form" method="post" action="/campaigns/{{ campaign.id }}/spend"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><label>Actual spend<input type="number" min="0" step="0.01" name="spend" value="{{ campaign.spend }}" required></label><button class="button button-secondary" type="submit">Save spend</button></form>
 </section>
 {% for lead in campaign.leads %}
 <section class="detail-card detail-section">
     <div class="panel-heading compact-heading"><div><p class="eyebrow">{{ lead.industry or "BUSINESS" }} · {{ lead.city or "Unknown location" }}</p><h2><a href="/leads/{{ lead.lead_id }}">{{ lead.business_name }}</a></h2></div><span class="stage-badge stage-{{ lead.status }}">{{ lead.status|title }}</span></div>
     {% if lead.email and campaign.channel == "email" %}<p class="muted">To: {{ lead.email }}</p>{% elif campaign.channel == "email" %}<p class="muted">No email address is recorded. Find and verify a contact before sending.</p>{% endif %}
-    {% if lead.subject %}<p><strong>Subject:</strong> {{ lead.subject }}</p>{% endif %}
-    <details class="outreach-draft" open><summary>Message draft</summary><pre>{{ lead.message }}</pre></details>
-    <form method="post" action="/campaigns/{{ campaign.id }}/contacts/{{ lead.lead_id }}"><button class="button button-secondary button-small" type="submit">Log as contacted</button></form>
+    <form class="stacked" method="post" action="/campaigns/{{ campaign.id }}/drafts/{{ lead.lead_id }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        {% if campaign.channel == "email" %}
+        <div class="field"><label>Subject<input type="text" name="subject" value="{{ lead.subject or '' }}" maxlength="240"></label></div>
+        {% endif %}
+        <div class="field"><label>Message<textarea name="message" rows="8" minlength="10" maxlength="10000" required>{{ lead.message }}</textarea></label></div>
+        <input type="hidden" name="status" value="{{ lead.status }}">
+        <div class="inline-form">
+            <button class="button button-secondary button-small" type="submit" name="status" value="draft" formaction="/campaigns/{{ campaign.id }}/drafts/{{ lead.lead_id }}">Save draft</button>
+            <button class="button button-small" type="submit" name="status" value="approved" formaction="/campaigns/{{ campaign.id }}/drafts/{{ lead.lead_id }}">Approve draft</button>
+            <button class="button button-secondary button-small" type="submit" name="status" value="rejected" formaction="/campaigns/{{ campaign.id }}/drafts/{{ lead.lead_id }}">Reject draft</button>
+        </div>
+    </form>
+    {% if lead.status == "approved" %}
+    <form method="post" action="/campaigns/{{ campaign.id }}/contacts/{{ lead.lead_id }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="button button-secondary button-small" type="submit">Log as contacted manually</button></form>
+    {% else %}
+    <p class="muted">Approve this draft before logging manual contact.</p>
+    {% endif %}
     <h3 class="followup-heading">Follow-up sequence · send manually</h3>
     <div class="followup-list">
         {% for followup in lead.followups %}
         <details class="outreach-draft"><summary>Day {{ followup.day }} · {{ followup.status|title }} · Due {{ followup.due_at }}</summary><pre>{{ followup.message }}</pre>
-            <form class="inline-form" method="post" action="/campaigns/{{ campaign.id }}/follow-ups/{{ lead.lead_id }}/{{ loop.index0 }}"><label>Status<select name="status"><option value="draft" {{ 'selected' if followup.status == 'draft' else '' }}>Draft</option><option value="sent">Sent manually</option><option value="skipped">Skipped</option></select></label><button class="button button-secondary button-small" type="submit">Update status</button></form>
+            <form class="inline-form" method="post" action="/campaigns/{{ campaign.id }}/follow-ups/{{ lead.lead_id }}/{{ loop.index0 }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><label>Status<select name="status"><option value="draft" {{ 'selected' if followup.status == 'draft' else '' }}>Draft</option><option value="sent">Sent manually</option><option value="skipped">Skipped</option></select></label><button class="button button-secondary button-small" type="submit">Update status</button></form>
         </details>
         {% endfor %}
     </div>

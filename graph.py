@@ -95,10 +95,10 @@ def run_pipeline(industry: str, city: str, csv_path: str = None, limit: int = 20
                 processed.append(lead)
     finally:
         end_metrics(token)
-        input_rate = os.getenv("LLM_INPUT_USD_PER_1M")
-        output_rate = os.getenv("LLM_OUTPUT_USD_PER_1M")
+        input_rate = (os.getenv("LLM_INPUT_USD_PER_1M") or "").strip()
+        output_rate = (os.getenv("LLM_OUTPUT_USD_PER_1M") or "").strip()
         cost = None
-        if input_rate is not None and output_rate is not None:
+        if input_rate and output_rate:
             cost = (
                 metrics["input_tokens"] * float(input_rate)
                 + metrics["output_tokens"] * float(output_rate)
@@ -118,8 +118,8 @@ if __name__ == "__main__":
     # Example manual run (CSV mode):
     #   python graph.py
     results = run_pipeline(
-        industry="Dental Clinic",
-        city="Lahore",
+        industry="Programming Coaching",
+        city="Indore",
         csv_path="data/sample_leads.csv",
         limit=2,
     )

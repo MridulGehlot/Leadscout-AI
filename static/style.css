@@ -731,6 +731,80 @@ h3 { color: #dbe8fb; font-weight: 620; }
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
+/* Keep essential interface text readable across desktop and mobile layouts. */
+body { font-size: 16px; line-height: 1.55; }
+h2 { font-size: 21px; }
+h3 { font-size: 17px; }
+
+.brand { font-size: 16px; }
+.brand small, .sidebar-bottom, .sidebar-bottom small, .nav-label, .eyebrow,
+.footer, .topbar, .system-status, .global-search kbd, .subtle-meta,
+.radar-label, .pipeline-stage-name, .pipeline-stage strong,
+.filters a, .pagination, .cell-subtitle, .company-industry, .score-cell small,
+.signal-pill, .research-status, .confidence-value, .profile-facts small,
+.score-display small, .impact-label, .detail-card .muted, .confidence-line,
+.form-grid label, .inline-form label, .stacked label, .field label,
+.stacked small, .field small, .selection-row small, .outcome-row > a small,
+.outcome-row > a strong, .outcome-row input, .outcome-row select,
+.network-row p, .network-row small, .network-connector, .signal-event-head time,
+.score-history time, .signal-type, .signal-event > p, .evidence-meta,
+.research-card-head small, .research-checks span, .research-card details,
+.hypothesis-heading, .hypothesis-card p, .hypothesis-card blockquote,
+.verdict-plausible_unconfirmed, .verdict-contradicted,
+.evaluation-metrics span, .evaluation-metrics small, .evaluation-caveat {
+    font-size: 12px;
+}
+
+.nav-links a, .button, .button-small, .global-search input,
+.search-form input, .import-hint, .table-toolbar, .count-pill,
+.leads-table td, .business-link, .stage-badge, .detail-card,
+.detail-card > p:not(.eyebrow), .detail-list, .profile-facts > div,
+.insight-item p, .opportunity-card p, .outreach-draft summary,
+.outreach-draft pre, .form-grid input, .form-grid select,
+.inline-form input, .inline-form select, .assistant-intro p,
+.answer-text, .research-actions summary, .research-actions,
+.hypothesis-card > a, .network-row p, .signal-event > p,
+.research-card details, .evaluation-caveat {
+    font-size: 14px;
+}
+
+.leads-table th { font-size: 12px; }
+.stat-card p, .stat-card small, .stat-card strong { font-size: 14px; }
+.stat-card strong { font-size: 28px; }
+.hero-copy > p:not(.eyebrow) { font-size: 14px; }
+.filters a span, .score-cell, .company-avatar, .score-history article > strong,
+.completeness-score, .evaluation-metrics strong { font-size: 14px; }
+.score-cell { font-size: 16px; }
+.completeness-score { font-size: 22px; }
+.evaluation-metrics strong { font-size: 26px; }
+.assistant-intro h2 { font-size: 22px; }
+.hypothesis-card h3, .signal-event-head h3 { font-size: 17px; }
+.page-heading > p:not(.eyebrow), .page-heading .muted, .section-title p,
+.field label, .stacked label, .stage-editor label, .form-grid label,
+.inline-form label, .field input, .stacked input, .stacked select,
+.stacked textarea, .stage-editor select, .aside-note strong,
+.aside-note p, .aside-note a, .steps-list strong, .result-content strong,
+.result-error, .score-badge, .hypothesis-card p, .hypothesis-card blockquote {
+    font-size: 14px;
+}
+.steps-list small, .result-content small { font-size: 13px; }
+.field small, .stacked small { font-size: 13px; }
+.answer-text { line-height: 1.7; }
+
+@media (max-width: 760px) {
+    .nav-links a { font-size: 14px; }
+    .topbar-actions .button { font-size: 14px; }
+}
+
+@media (max-width: 540px) {
+    .topbar-actions .button { font-size: 0; }
+    .hero-copy > p:not(.eyebrow) { font-size: 14px; }
+    .hero-actions .button, .page-heading > .button, .table-toolbar .button { font-size: 13px; }
+    .global-search input { font-size: 14px; }
+    .stat-card p { font-size: 13px; }
+    .stat-card small { font-size: 12px; }
+}
+
 .signal-timeline { display: grid; gap: 12px; }
 .signal-event { position: relative; margin-left: 7px; padding: 17px 19px 16px 27px; border: 1px solid rgba(148,163,184,.12); border-radius: 10px; background: rgba(8,15,29,.54); }
 .signal-event::before { position: absolute; top: 0; bottom: -13px; left: -8px; width: 1px; background: rgba(96,165,250,.24); content: ""; }
@@ -786,6 +860,44 @@ h3 { color: #dbe8fb; font-weight: 620; }
 .score-history article { display: grid; grid-template-columns: 35px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid rgba(148,163,184,.1); border-radius: 7px; background: rgba(8,15,29,.4); }
 .score-history article > strong { color: #76c6ff; font-size: 13px; }
 .score-history article > span { color: #9aaac0; font-size: 10px; }
+
+.auth-shell {
+    display: grid; min-height: 100vh; align-content: center; justify-items: center;
+    gap: 18px; padding: 32px 16px; background: #070b16;
+}
+.auth-brand { color: #f4f8ff; font-size: 20px; font-weight: 750; letter-spacing: -.5px; text-decoration: none; }
+.auth-brand span { color: #66a5ff; }
+.auth-card {
+    width: min(440px, 100%); padding: 32px; border: 1px solid var(--line);
+    border-radius: 14px; background: rgba(16,26,46,.92);
+    box-shadow: 0 18px 55px rgba(0,0,0,.24);
+}
+.auth-card h1 { margin: 0; font-size: 29px; }
+.auth-description { margin: 8px 0 22px; color: #9aabc2; font-size: 14px; line-height: 1.6; }
+.auth-form { display: grid; gap: 10px; }
+.auth-form label { margin-top: 5px; color: #c4d2e6; font-size: 14px; font-weight: 600; }
+.auth-form label span { color: #8292aa; font-size: 12px; font-weight: 400; }
+.auth-form input:not([type="hidden"]) {
+    width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid rgba(148,163,184,.2);
+    border-radius: 8px; background: #0b1224; color: #eaf2ff; font-size: 15px;
+}
+.auth-form input:focus-visible { border-color: #60a5fa; outline: 3px solid rgba(96,165,250,.17); }
+.auth-form .button { min-height: 44px; margin-top: 10px; font-size: 15px; }
+.auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 20px 0 0; color: #9aabc2; font-size: 13px; }
+.auth-message, .auth-error { margin: 16px 0; padding: 11px 13px; border: 1px solid; border-radius: 8px; font-size: 14px; line-height: 1.5; }
+.auth-message { border-color: rgba(34,197,94,.25); background: rgba(34,197,94,.08); color: #86efac; }
+.auth-error { border-color: rgba(239,68,68,.25); background: rgba(239,68,68,.08); color: #fca5a5; }
+.auth-footnote { margin: 0; color: #6f809a; font-size: 12px; text-align: center; }
+.topbar-actions > form { margin: 0; }
+.account-email { max-width: 180px; overflow: hidden; color: #9aabc2; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) {
+    .account-email { display: none; }
+    .topbar-actions { gap: 8px; }
+}
+@media (max-width: 480px) {
+    .auth-card { padding: 25px 20px; }
+    .auth-links { flex-direction: column; }
+}
 @media (max-width: 760px) {
     .research-cards, .hypothesis-grid { grid-template-columns: 1fr; }
     .evaluation-metrics { grid-template-columns: 1fr; }

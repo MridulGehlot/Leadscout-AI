@@ -15,6 +15,7 @@ data/leads.db
 data/*.db
 data/*.db-shm
 data/*.db-wal
+data/.session-secret
 *.sqlite
 *.sqlite3
 .vscode/

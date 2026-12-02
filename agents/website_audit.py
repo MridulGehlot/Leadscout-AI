@@ -20,6 +20,7 @@ from langchain_core.tools import tool
 from langchain_core.prompts import ChatPromptTemplate
 from config import get_llm
 from state import LeadState, WebsiteAudit
+from web_security import fetch_public_response
 
 
 # --- 1. Structured output schema ---
@@ -54,7 +55,13 @@ def scrape_website_technical(url: str) -> dict:
         "error": None,
     }
     try:
-        resp = requests.get(url, timeout=10, headers={"User-Agent": "Mozilla/5.0"})
+        resp = fetch_public_response(
+            url,
+            timeout=10,
+            headers={"User-Agent": "LeadScoutAI/1.0 (public research)"},
+        )
+        result["url"] = resp.url
+        result["has_ssl"] = resp.url.lower().startswith("https://")
         result["page_size_kb"] = round(len(resp.content) / 1024, 1)
         soup = BeautifulSoup(resp.text, "html.parser")
 
@@ -71,7 +78,7 @@ def scrape_website_technical(url: str) -> dict:
         result["images_total"] = len(images)
         result["images_missing_alt"] = sum(1 for img in images if not img.get("alt"))
 
-    except requests.RequestException as e:
+    except (requests.RequestException, ValueError) as e:
         result["error"] = str(e)
 
     return result
@@ -111,7 +118,7 @@ def run_website_audit(lead: LeadState) -> LeadState:
     signals = scrape_website_technical.invoke({"url": url})
 
     if signals.get("error"):
-        lead["audit"] = WebsiteAudit(has_website=True, url=url)
+        lead["audit"] = WebsiteAudit(has_website=True, url=signals["url"])
         lead.setdefault("errors", []).append(f"Website audit: fetch failed - {signals['error']}")
         return lead
 
@@ -119,13 +126,13 @@ def run_website_audit(lead: LeadState) -> LeadState:
     result: WebsiteAuditOutput = chain.invoke({
         "business_name": lead.get("business_name"),
         "industry": lead.get("industry"),
-        "url": url,
+        "url": signals["url"],
         "signals": signals,
     })
 
     lead["audit"] = WebsiteAudit(
         has_website=True,
-        url=url,
+        url=signals["url"],
         has_ssl=result.has_ssl,
         mobile_friendly=result.mobile_friendly,
         seo_issues=result.seo_issues,

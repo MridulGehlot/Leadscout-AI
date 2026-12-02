@@ -1,12 +1,14 @@
 import csv
 import io
 import json
+import re
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import auth
 import database
 from fastapi.testclient import TestClient
 from graph import run_pipeline
@@ -17,17 +19,41 @@ class DashboardTests(unittest.TestCase):
     def setUpClass(cls):
         cls.temp_dir = tempfile.TemporaryDirectory()
         cls.previous_db_path = database.DB_PATH
-        database.DB_PATH = str(Path(cls.temp_dir.name) / "test-leads.db")
+        cls.previous_workspace_dir = database.WORKSPACE_DIR
+        cls.previous_auth_db_path = auth.AUTH_DB_PATH
+        database.WORKSPACE_DIR = str(Path(cls.temp_dir.name) / "workspaces")
+        auth.AUTH_DB_PATH = str(Path(cls.temp_dir.name) / "auth.db")
+        auth.init_auth_db()
+        user = auth.create_user("dashboard-tests@example.com", "DashboardTestPassword9")
+        database.DB_PATH = database.workspace_db_path(user["id"])
         database.init_db()
 
         import app
 
         cls.app_module = app
         cls.client = TestClient(app.app)
+        login_page = cls.client.get("/login")
+        csrf = re.search(r'name="_csrf" value="([^"]+)"', login_page.text).group(1)
+        login = cls.client.post(
+            "/login",
+            data={
+                "_csrf": csrf,
+                "email": "dashboard-tests@example.com",
+                "password": "DashboardTestPassword9",
+            },
+            follow_redirects=False,
+        )
+        if login.status_code != 303:
+            raise AssertionError(f"Test account login failed: {login.status_code}")
+        dashboard = cls.client.get("/")
+        csrf = re.search(r'name="_csrf" value="([^"]+)"', dashboard.text).group(1)
+        cls.client.headers.update({"x-csrf-token": csrf})
 
     @classmethod
     def tearDownClass(cls):
         database.DB_PATH = cls.previous_db_path
+        database.WORKSPACE_DIR = cls.previous_workspace_dir
+        auth.AUTH_DB_PATH = cls.previous_auth_db_path
         cls.temp_dir.cleanup()
 
     def setUp(self):
@@ -55,10 +81,10 @@ class DashboardTests(unittest.TestCase):
                 [
                     f"Test Business {index}",
                     "Dental Clinic",
-                    "Lahore",
+                    "Indore",
                     "small",
                     f"{index} Main Street",
-                    f"+92-42-{index:07d}",
+                    f"+91-731-{index:07d}",
                     "",
                 ]
             )
@@ -85,13 +111,37 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(second_page.status_code, 200)
         self.assertIn("Page 2 of 2", second_page.text)
 
+        filtered_dashboard = self.client.get(
+            "/?sort=name&qualification=review&q=Test"
+        )
+        next_link = re.search(
+            r'href="([^"]*page=2[^"]*)"', filtered_dashboard.text
+        ).group(1).replace("&amp;", "&")
+        self.assertIn("sort=name", next_link)
+        self.assertIn("qualification=review", next_link)
+        self.assertIn("q=Test", next_link)
+        stage_link = re.search(
+            r'href="([^"]*stage=New%20Lead&amp;q=Test[^"]*)"',
+            filtered_dashboard.text,
+        ).group(1).replace("&amp;", "&")
+        self.assertIn("sort=name", stage_link)
+        self.assertIn("qualification=review", stage_link)
+        self.assertIn("q=Test", stage_link)
+        self.assertIn('name="sort" value="name"', filtered_dashboard.text)
+        self.assertIn('name="qualification" value="review"', filtered_dashboard.text)
+
         lead = database.get_leads_by_stage(limit=1)[0]
         database.upsert_lead(
             {
                 "business_name": lead["business_name"],
                 "industry": lead["industry"],
                 "city": lead["city"],
-                "lead_score": {"score": 92, "reasons": ["Strong fit"]},
+                "lead_score": {
+                    "score": 92,
+                    "reasons": ["Strong fit"],
+                    "category": "Hot",
+                    "factor_breakdown": {"Evidence quality": 20},
+                },
                 "profile": {"services": ["Existing research"]},
             }
         )
@@ -104,7 +154,7 @@ class DashboardTests(unittest.TestCase):
 
         duplicate = (
             "business_name,industry,city,address\n"
-            "Test Business 0,Dental Clinic,Lahore,Updated address\n"
+            "Test Business 0,Dental Clinic,Indore,Updated address\n"
         )
         self.client.post(
             "/leads/import",
@@ -122,11 +172,14 @@ class DashboardTests(unittest.TestCase):
         snapshot = json.loads(updated_lead["state_json"])
         self.assertEqual(snapshot["crm_stage"], "Contacted")
         self.assertEqual(snapshot["profile"]["services"], ["Existing research"])
+        detail = self.client.get(f"/leads/{lead['id']}")
+        self.assertIn("Factor breakdown", detail.text)
+        self.assertIn("Evidence quality: 20 points", detail.text)
 
     def test_import_rejects_csv_without_required_columns(self):
         response = self.client.post(
             "/leads/import",
-            files={"file": ("invalid.csv", "name,city\nClinic,Lahore\n", "text/csv")},
+            files={"file": ("invalid.csv", "name,city\nClinic,Indore\n", "text/csv")},
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn("missing required columns", response.text.lower())
@@ -138,14 +191,14 @@ class DashboardTests(unittest.TestCase):
             files={
                 "file": (
                     "leads.csv",
-                    "business_name,industry,city\n=CMD(),Restaurant,Lahore\nSafe Cafe,Cafe,Karachi\n",
+                    "business_name,industry,city\n=CMD(),Restaurant,Indore\nSafe Cafe,Cafe,Mumbai\n",
                     "text/csv",
                 )
             },
         )
         self.assertIn("Processed 2 leads", response.text)
 
-        exported = self.client.get("/leads/export?q=Lahore")
+        exported = self.client.get("/leads/export?q=Indore")
         self.assertEqual(exported.status_code, 200)
         self.assertIn("text/csv", exported.headers["content-type"])
         self.assertIn("filename=\"leadscout-leads.csv\"", exported.headers["content-disposition"])
@@ -156,6 +209,13 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("Buying signals", dashboard.text)
         self.assertIn("Lead journey", dashboard.text)
         self.assertIn("Export CSV", dashboard.text)
+        unfiltered_dashboard = self.client.get("/?sort=name")
+        export_link = re.search(
+            r'href="([^"]*leads/export[^"]*)"', unfiltered_dashboard.text
+        ).group(1).replace("&amp;", "&")
+        self.assertNotIn("None", export_link)
+        unfiltered_export = self.client.get(export_link)
+        self.assertIn("Safe Cafe", unfiltered_export.text)
 
     def test_bulk_import_accepts_500_rows_and_rejects_501(self):
         response = self.client.post(
@@ -177,6 +237,8 @@ class DashboardTests(unittest.TestCase):
         assistant_page = self.client.get("/ask")
         self.assertEqual(run_page.status_code, 200)
         self.assertIn("Find new leads", run_page.text)
+        self.assertIn('value="Programming Coaching"', run_page.text)
+        self.assertIn('value="Indore"', run_page.text)
         self.assertEqual(assistant_page.status_code, 200)
         self.assertIn("AI assistant", assistant_page.text)
 
@@ -185,12 +247,48 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(answer.status_code, 200)
         self.assertIn("There are 30 leads.", answer.text)
 
+    def test_empty_csv_search_handles_blank_prices_and_preserves_search(self):
+        with (
+            patch.dict(
+                "os.environ",
+                {"LLM_INPUT_USD_PER_1M": "", "LLM_OUTPUT_USD_PER_1M": ""},
+            ),
+            patch("graph.run_lead_discovery", return_value=[]),
+        ):
+            response = self.client.post(
+                "/run",
+                data={
+                    "industry": "No Matching Industry",
+                    "city": "Indore",
+                    "csv_path": "data/sample_leads.csv",
+                    "limit": 5,
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("No matching businesses were found", response.text)
+        self.assertIn('value="No Matching Industry"', response.text)
+        self.assertIn('value="Indore"', response.text)
+
+        invalid_path = self.client.post(
+            "/run",
+            data={
+                "industry": "Malls",
+                "city": "Indore",
+                "csv_path": "data/missing-demo.csv",
+                "limit": 5,
+            },
+        )
+        self.assertEqual(invalid_path.status_code, 400)
+        self.assertIn('value="Malls"', invalid_path.text)
+        self.assertIn('value="Indore"', invalid_path.text)
+
     def test_campaigns_create_manual_drafts_and_record_outcomes(self):
         lead_id = database.upsert_lead(
             {
                 "business_name": "Draft Clinic",
                 "industry": "Dental Clinic",
-                "city": "Lahore",
+                "city": "Indore",
                 "email": "hello@example.com",
                 "website": "https://example.com",
                 "buying_signals": [
@@ -218,6 +316,30 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("offers online booking", detail.text)
         self.assertIn("No messages are sent automatically", detail.text)
         self.assertEqual(database.get_campaign(campaign_id)["leads"][0]["status"], "draft")
+
+        approved = self.client.post(
+            f"/campaigns/{campaign_id}/drafts/{lead_id}",
+            data={
+                "subject": "A growth idea for Draft Clinic",
+                "message": "Approved outreach copy",
+                "status": "approved",
+            },
+            follow_redirects=False,
+        )
+        self.assertEqual(approved.status_code, 303)
+        self.assertEqual(database.get_campaign(campaign_id)["leads"][0]["status"], "draft")
+
+        approved = self.client.post(
+            f"/campaigns/{campaign_id}/drafts/{lead_id}",
+            data={
+                "subject": "A growth idea for Draft Clinic",
+                "message": "Approved outreach copy",
+                "status": "approved",
+            },
+            follow_redirects=False,
+        )
+        self.assertEqual(approved.status_code, 303)
+        self.assertEqual(database.get_campaign(campaign_id)["leads"][0]["status"], "approved")
 
         contact = self.client.post(
             f"/campaigns/{campaign_id}/contacts/{lead_id}", follow_redirects=False
@@ -252,7 +374,7 @@ class DashboardTests(unittest.TestCase):
             {
                 "business_name": "Northside Dental",
                 "industry": "Dental Clinic",
-                "city": "Lahore",
+                "city": "Indore",
                 "website": "https://northside.example",
                 "site_observations": {
                     "url": "https://northside.example",
@@ -290,14 +412,14 @@ class DashboardTests(unittest.TestCase):
                     {
                         "business_name": "Pipeline Failure Clinic",
                         "industry": "Dental Clinic",
-                        "city": "Lahore",
+                        "city": "Indore",
                         "errors": [],
                     }
                 ],
             ),
             patch("graph.build_graph", return_value=FailingGraph()),
         ):
-            results = run_pipeline("Dental Clinic", "Lahore", limit=1)
+            results = run_pipeline("Dental Clinic", "Indore", limit=1)
 
         self.assertIn("model initialization failed", results[0]["errors"])
         stored = next(

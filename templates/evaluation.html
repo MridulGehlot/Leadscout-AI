@@ -16,7 +16,7 @@
         <article><span>Adaptive model</span><strong>{% if analytics.model %}{{ (analytics.model.accuracy * 100)|round|int }}%{% else %}—{% endif %}</strong><small>{% if analytics.model %}Training-set accuracy · {{ analytics.model.sample_count }} samples{% else %}Not trained{% endif %}</small></article>
     </div>
     <p class="evaluation-caveat">{{ metrics.note }} Precision and recall use only scored, manually labeled outcomes, not a held-out test set; small samples are highly uncertain. “Evidence coverage” means an evidence item was marked verified by the pipeline, not that a human independently audited it.</p>
-    <div class="hero-actions"><a class="button button-secondary" href="/analytics">Record deal outcomes</a><form method="post" action="/analytics/adaptive/train"><button class="button button-secondary" type="submit">Train adaptive scorer</button></form></div>
+    <div class="hero-actions"><a class="button button-secondary" href="/analytics">Record deal outcomes</a><form method="post" action="/analytics/adaptive/train"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="button button-secondary" type="submit">Train adaptive scorer</button></form></div>
 </section>
 <section class="detail-card detail-section">
     <p class="eyebrow">RESEARCH COST &amp; PERFORMANCE</p><h2>Recent pipeline runs</h2>

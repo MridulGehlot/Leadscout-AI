@@ -10,6 +10,7 @@
     <form class="search-form campaign-search" method="get" action="/campaigns"><label class="sr-only" for="campaign-search">Filter available leads</label><input id="campaign-search" type="search" name="q" value="{{ q }}" placeholder="Filter by business, industry, or city"><button class="button button-secondary" type="submit">Filter</button></form>
     {% if leads %}
     <form method="post" action="/campaigns">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
         <div class="form-grid">
             <label>Campaign name<input name="name" required minlength="2" maxlength="120" placeholder="Spring outreach"></label>
             <label>Draft channel<select name="channel"><option value="email">Email</option><option value="linkedin">LinkedIn</option><option value="whatsapp">WhatsApp</option></select></label>

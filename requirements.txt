@@ -1,15 +1,17 @@
-langchain>=0.3.30,<0.4
-langchain-core>=0.3.86,<0.4
-langgraph>=1.0.1,<2
-langchain-google-genai>=2.1.12,<3
-langchain-groq>=0.2.5,<1
-langchain-community>=0.3.31,<0.4
-langchain-anthropic>=0.3,<0.4
-langchain-openai>=0.3,<0.4
+# Keep the tested LangChain stack aligned to avoid pip resolver backtracking.
+langchain==0.3.30
+langchain-core==0.3.86
+langgraph==1.0.1
+langchain-google-genai==2.1.12
+langchain-groq==0.3.8
+langchain-community==0.3.31
+langchain-anthropic==0.3.22
+langchain-openai==0.3.35
 requests
 beautifulsoup4
 pydantic
 python-dotenv
+itsdangerous
 fastapi
 uvicorn
 jinja2

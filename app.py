@@ -7,16 +7,25 @@ Then open: http://127.0.0.1:8000
 """
 
 import csv
+import hmac
 import io
 import json
+import logging
 import requests
+import secrets
+import sqlite3
+from pathlib import Path
 from urllib.parse import urlencode
 
-from fastapi import FastAPI, Request, Form, File, UploadFile
+from fastapi import Depends, FastAPI, Form, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
 
+import auth
+from auth import get_session_secret
+from auth_routes import router as auth_router
 from database import (
     count_leads,
     create_campaign,
@@ -39,6 +48,7 @@ from database import (
     update_lead_stage,
     update_campaign_spend,
     update_followup_status,
+    update_campaign_draft,
     upsert_lead,
 )
 from graph import run_pipeline
@@ -46,7 +56,7 @@ from agents.dashboard_agent import ask_dashboard
 from agents.monitoring import check_monitored_websites
 from adaptive import train_adaptive_model
 from campaigns import build_campaign_draft
-from config import LEAD_SOURCE
+from config import LEAD_SOURCE, SESSION_HTTPS_ONLY
 from opportunity_engine import product_fit, research_completeness
 from intelligence_service import refresh_market_intelligence
 from database import (
@@ -57,18 +67,117 @@ from database import (
     get_product_profile,
     get_score_history,
     save_product_profile,
+    use_workspace_database,
+    workspace_db_path,
 )
 
-app = FastAPI(title="Lead Generation Dashboard")
-templates = Jinja2Templates(directory="templates")
+
+def _template_context(request: Request) -> dict:
+    csrf_token = request.session.setdefault("csrf_token", secrets.token_urlsafe(32))
+    return {
+        "csrf_token": csrf_token,
+        "current_user": getattr(request.state, "user", None),
+    }
+
+
+async def _require_csrf(request: Request) -> None:
+    if request.method != "POST":
+        return
+    expected = request.session.get("csrf_token")
+    form = await request.form()
+    submitted = form.get("_csrf") or request.headers.get("x-csrf-token")
+    if (
+        not isinstance(expected, str)
+        or not isinstance(submitted, str)
+        or not hmac.compare_digest(expected, submitted)
+    ):
+        raise HTTPException(status_code=403, detail="Invalid or missing CSRF token.")
+
+
+app = FastAPI(
+    title="Lead Generation Dashboard",
+    dependencies=[Depends(_require_csrf)],
+)
+templates = Jinja2Templates(
+    directory="templates",
+    context_processors=[_template_context],
+)
+app.state.templates = templates
 app.mount("/static", StaticFiles(directory="static"), name="static")
+app.include_router(auth_router)
 
 CRM_STAGES = ["New Lead", "Contacted", "Replied", "Meeting Scheduled", "Won", "Lost"]
 PAGE_SIZE = 25
 MAX_CSV_BYTES = 2_000_000
 MAX_CSV_ROWS = 500
+DEFAULT_INDUSTRY = "Programming Coaching"
+DEFAULT_CITY = "Indore"
+DEFAULT_CSV_PATH = "data/sample_leads.csv"
+DEFAULT_RUN_LIMIT = 5
 
-init_db()  # ensures leads table exists on startup
+auth.init_auth_db()
+init_db()  # ensures the unassigned legacy database is preserved and initialized
+
+
+@app.middleware("http")
+async def authenticate_and_select_workspace(request: Request, call_next):
+    path = request.url.path
+    if path.startswith("/static/") or path in {
+        "/login",
+        "/register",
+        "/forgot-password",
+        "/reset-password",
+    }:
+        if "user_id" in request.session:
+            user_id = request.session.get("user_id")
+            session_version = request.session.get("session_version")
+            if not isinstance(user_id, int) or not isinstance(session_version, int):
+                request.session.clear()
+            else:
+                user = auth.get_user(user_id)
+                if not user or user["session_version"] != session_version:
+                    request.session.clear()
+        return await call_next(request)
+
+    user_id = request.session.get("user_id")
+    session_version = request.session.get("session_version")
+    if not isinstance(user_id, int) or not isinstance(session_version, int):
+        destination = path
+        if request.url.query:
+            destination += "?" + request.url.query
+        return RedirectResponse(
+            "/login?" + urlencode({"next": destination}),
+            status_code=303,
+        )
+
+    user = auth.get_user(user_id)
+    if not user or user["session_version"] != session_version:
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+
+    request.state.user = user
+    database_path = workspace_db_path(user_id)
+    try:
+        with use_workspace_database(database_path):
+            if not Path(database_path).exists():
+                init_db()
+            return await call_next(request)
+    except (OSError, sqlite3.Error):
+        logging.getLogger(__name__).exception("Could not access a user workspace.")
+        return HTMLResponse(
+            "Your workspace could not be opened. Check the local database files and permissions.",
+            status_code=503,
+        )
+
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=get_session_secret(),
+    session_cookie="leadscout_session",
+    max_age=12 * 60 * 60,
+    same_site="lax",
+    https_only=SESSION_HTTPS_ONLY,
+)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -79,10 +188,12 @@ def dashboard(
     page: int = 1,
     notice: str = None,
     notice_type: str = "success",
+    sort: str = "score_desc",
+    qualification: str = None,
 ):
     """Searchable, paginated CRM dashboard."""
     search = q.strip()
-    total = count_leads(stage=stage, search=search)
+    total = count_leads(stage=stage, search=search, qualification=qualification)
     page_count = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
     page = min(max(page, 1), page_count)
     leads = get_leads_by_stage(
@@ -90,6 +201,8 @@ def dashboard(
         search=search,
         limit=PAGE_SIZE,
         offset=(page - 1) * PAGE_SIZE,
+        sort=sort,
+        qualification=qualification,
     )
     return templates.TemplateResponse(
         request,
@@ -105,6 +218,8 @@ def dashboard(
             "stats": get_lead_stats(),
             "notice": notice,
             "notice_type": notice_type,
+            "sort": sort,
+            "qualification": qualification,
         },
     )
 
@@ -188,7 +303,12 @@ async def import_leads(file: UploadFile = File(...)):
 
 
 @app.get("/leads/export")
-def export_leads(stage: str = None, q: str = ""):
+def export_leads(
+    stage: str = None,
+    q: str = "",
+    sort: str = "score_desc",
+    qualification: str = None,
+):
     """Download the currently filtered CRM records as a spreadsheet-friendly CSV."""
     output = io.StringIO(newline="")
     writer = csv.writer(output)
@@ -207,7 +327,12 @@ def export_leads(stage: str = None, q: str = ""):
         "crm_stage",
     )
     writer.writerow(fields)
-    for lead in get_leads_by_stage(stage=stage, search=q.strip()):
+    for lead in get_leads_by_stage(
+        stage=stage,
+        search=q.strip(),
+        sort=sort,
+        qualification=qualification,
+    ):
         row = []
         for field in fields:
             value = lead.get(field)
@@ -280,24 +405,45 @@ def lead_detail(request: Request, lead_id: int):
 def run_form(request: Request):
     """Form to trigger a new CSV-based pipeline run."""
     return templates.TemplateResponse(
-        request, "run.html", {"result": None, "lead_source": LEAD_SOURCE}
+        request,
+        "run.html",
+        {
+            "result": None,
+            "lead_source": LEAD_SOURCE,
+            "industry": DEFAULT_INDUSTRY,
+            "city": DEFAULT_CITY,
+            "csv_path": DEFAULT_CSV_PATH,
+            "limit": DEFAULT_RUN_LIMIT,
+        },
     )
 
 
 @app.post("/run", response_class=HTMLResponse)
 def run_submit(
     request: Request,
-    industry: str = Form(..., min_length=1, max_length=120),
-    city: str = Form(..., min_length=1, max_length=120),
-    csv_path: str = Form("data/sample_leads.csv"),
-    limit: int = Form(5, ge=1, le=100),
+    industry: str = Form(DEFAULT_INDUSTRY, min_length=1, max_length=120),
+    city: str = Form(DEFAULT_CITY, min_length=1, max_length=120),
+    csv_path: str = Form(DEFAULT_CSV_PATH),
+    limit: int = Form(DEFAULT_RUN_LIMIT, ge=1, le=100),
 ):
     """
     Runs bounded batches synchronously; import larger lists directly into the CRM.
     """
     try:
-        results = run_pipeline(industry=industry, city=city, csv_path=csv_path, limit=limit)
-    except (RuntimeError, requests.RequestException, OSError, csv.Error) as error:
+        project_root = Path(__file__).resolve().parent
+        csv_file = (project_root / csv_path).resolve()
+        data_root = (project_root / "data").resolve()
+        if csv_file.suffix.lower() != ".csv" or data_root not in csv_file.parents:
+            raise ValueError("CSV path must point to a .csv file inside the project's data directory.")
+        if not csv_file.is_file():
+            raise FileNotFoundError(f"CSV file not found: {csv_path}")
+        results = run_pipeline(
+            industry=industry,
+            city=city,
+            csv_path=str(csv_file),
+            limit=limit,
+        )
+    except (RuntimeError, requests.RequestException, OSError, csv.Error, ValueError) as error:
         message = (
             f"Lead source request failed ({type(error).__name__}). Check the API "
             "configuration, quota, and network connection."
@@ -311,6 +457,10 @@ def run_submit(
                 "result": None,
                 "error": message,
                 "lead_source": LEAD_SOURCE,
+                "industry": industry,
+                "city": city,
+                "csv_path": csv_path,
+                "limit": limit,
             },
             status_code=400,
         )
@@ -323,7 +473,16 @@ def run_submit(
         for r in results
     ]
     return templates.TemplateResponse(
-        request, "run.html", {"result": summary, "lead_source": LEAD_SOURCE}
+        request,
+        "run.html",
+        {
+            "result": summary,
+            "lead_source": LEAD_SOURCE,
+            "industry": industry,
+            "city": city,
+            "csv_path": csv_path,
+            "limit": limit,
+        },
     )
 
 
@@ -391,6 +550,35 @@ def campaign_detail(request: Request, campaign_id: int, notice: str = None):
         return HTMLResponse("Campaign not found", status_code=404)
     return templates.TemplateResponse(
         request, "campaign_detail.html", {"campaign": campaign, "notice": notice}
+    )
+
+
+@app.post("/campaigns/{campaign_id}/drafts/{lead_id}")
+def campaign_update_draft(
+    campaign_id: int,
+    lead_id: int,
+    subject: str = Form(""),
+    message: str = Form(..., min_length=10, max_length=10000),
+    status: str = Form("draft"),
+):
+    if status not in {"draft", "approved", "rejected"}:
+        return HTMLResponse("Invalid outreach draft status.", status_code=400)
+    effective_status = update_campaign_draft(
+        campaign_id,
+        lead_id,
+        subject.strip() or None,
+        message,
+        status,
+    )
+    if effective_status is None:
+        return HTMLResponse("Campaign draft not found", status_code=404)
+    if effective_status != status:
+        notice = "Draft edits saved as pending review; approve the unchanged draft to continue."
+    else:
+        notice = f"Draft saved and {effective_status}."
+    return RedirectResponse(
+        f"/campaigns/{campaign_id}?" + urlencode({"notice": notice}),
+        status_code=303,
     )
 
 

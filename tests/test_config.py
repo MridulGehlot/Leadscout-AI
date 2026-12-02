@@ -28,6 +28,7 @@ class GroqConfigurationTests(unittest.TestCase):
 
         self.assertEqual(response.content, "OK")
         self.assertEqual(model.default_headers["User-Agent"], "curl/8.7.1")
+        self.assertEqual(model.max_retries, 2)
 
 
 if __name__ == "__main__":

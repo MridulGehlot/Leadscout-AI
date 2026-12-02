@@ -20,6 +20,14 @@ class BusinessProfile(TypedDict, total=False):
     tech_stack: List[str]  # e.g. ["WordPress", "WooCommerce"]
     has_booking_system: bool
     contact_methods: List[str]  # e.g. ["phone", "whatsapp", "form"]
+    decision_makers: List["PublicDecisionMakerState"]
+
+
+class PublicDecisionMakerState(TypedDict):
+    name: str
+    role: str
+    evidence: str
+    source: str
 
 
 class WebsiteAudit(TypedDict, total=False):
@@ -60,6 +68,8 @@ class LeadScore(TypedDict, total=False):
     confidence: float
     confidence_factors: List[str]
     adaptive_score: Optional[int]
+    category: Literal["Hot", "Warm", "Cold"]
+    factor_breakdown: dict
 
 
 class Evidence(TypedDict, total=False):

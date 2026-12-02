@@ -10,12 +10,33 @@ import sqlite3
 import json
 import re
 import hashlib
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 from typing import Any
 
-from config import DB_PATH, LLM_PROVIDER
+from config import DB_PATH, LLM_PROVIDER, WORKSPACE_DIR
+
+_ACTIVE_DB_PATH: ContextVar[str | None] = ContextVar("leadscout_workspace_db", default=None)
+
+
+def workspace_db_path(user_id: int) -> str:
+    return str(Path(WORKSPACE_DIR) / f"user-{int(user_id)}.db")
+
+
+@contextmanager
+def use_workspace_database(path: str):
+    token = _ACTIVE_DB_PATH.set(path)
+    try:
+        yield
+    finally:
+        _ACTIVE_DB_PATH.reset(token)
+
+
+def get_db_path(default: str | None = None) -> str:
+    return _ACTIVE_DB_PATH.get() or (default if default is not None else DB_PATH)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS leads (
@@ -189,8 +210,9 @@ CREATE TABLE IF NOT EXISTS product_profiles (
 
 
 def get_connection():
-    Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    db_path = get_db_path()
+    Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA foreign_keys = ON")
     conn.row_factory = sqlite3.Row  # lets rows be accessed like dicts, e.g. row["crm_stage"]
     return conn
@@ -213,6 +235,19 @@ def init_db():
         if column not in columns:
             conn.execute(f"ALTER TABLE leads ADD COLUMN {column} {definition}")
     conn.executescript(SUPPORTING_SCHEMA)
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS company_chunks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            lead_id INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+            chunk_index INTEGER NOT NULL,
+            content TEXT NOT NULL,
+            source TEXT NOT NULL,
+            observed_at TEXT,
+            UNIQUE(lead_id, chunk_index)
+        );
+        """
+    )
     conn.commit()
     conn.close()
 
@@ -387,14 +422,31 @@ def _lead_filters(stage: str = None, search: str = None):
 
 
 def get_leads_by_stage(
-    stage: str = None, search: str = None, limit: int = None, offset: int = 0
+    stage: str = None,
+    search: str = None,
+    limit: int = None,
+    offset: int = 0,
+    sort: str = "score_desc",
+    qualification: str = None,
 ):
     conn = get_connection()
     where, values = _lead_filters(stage, search)
+    if qualification:
+        qualifier = " WHERE " if not where else " AND "
+        where += qualifier + "qualification_status = ?"
+        values.append(qualification)
+    sort_sql = {
+        "score_desc": "lead_score IS NULL, lead_score DESC, business_name COLLATE NOCASE",
+        "score_asc": "lead_score IS NULL, lead_score ASC, business_name COLLATE NOCASE",
+        "name": "business_name COLLATE NOCASE",
+        "city": "city COLLATE NOCASE, business_name COLLATE NOCASE",
+        "newest": "created_at DESC",
+    }.get(sort, "lead_score IS NULL, lead_score DESC, business_name COLLATE NOCASE")
     query = (
         "SELECT * FROM leads"
         + where
-        + " ORDER BY lead_score IS NULL, lead_score DESC, business_name COLLATE NOCASE"
+        + " ORDER BY "
+        + sort_sql
     )
     if limit is not None:
         query += " LIMIT ? OFFSET ?"
@@ -425,9 +477,17 @@ def get_leads_by_ids(lead_ids: list[int]) -> list[dict]:
     return [dict(row) for row in rows]
 
 
-def count_leads(stage: str = None, search: str = None) -> int:
+def count_leads(
+    stage: str = None,
+    search: str = None,
+    qualification: str = None,
+) -> int:
     conn = get_connection()
     where, values = _lead_filters(stage, search)
+    if qualification:
+        qualifier = " WHERE " if not where else " AND "
+        where += qualifier + "qualification_status = ?"
+        values.append(qualification)
     row = conn.execute("SELECT COUNT(*) AS total FROM leads" + where, values).fetchone()
     conn.close()
     return row["total"]
@@ -690,6 +750,13 @@ def get_campaign(campaign_id: int) -> dict | None:
 def mark_campaign_contacted(campaign_id: int, lead_id: int) -> bool:
     now = datetime.now(timezone.utc).isoformat()
     conn = get_connection()
+    draft = conn.execute(
+        "SELECT status FROM campaign_leads WHERE campaign_id=? AND lead_id=?",
+        (campaign_id, lead_id),
+    ).fetchone()
+    if not draft or draft["status"] != "approved":
+        conn.close()
+        return False
     cursor = conn.execute(
         """UPDATE campaign_leads SET status='contacted', contacted_at=?
            WHERE campaign_id=? AND lead_id=?""",
@@ -711,6 +778,47 @@ def mark_campaign_contacted(campaign_id: int, lead_id: int) -> bool:
         conn.commit()
     conn.close()
     return cursor.rowcount > 0
+
+
+def update_campaign_draft(
+    campaign_id: int,
+    lead_id: int,
+    subject: str | None,
+    message: str,
+    status: str = "draft",
+) -> str | None:
+    if status not in {"draft", "approved", "rejected", "contacted"}:
+        raise ValueError("Unknown outreach draft status.")
+    if not message.strip():
+        raise ValueError("Outreach message cannot be empty.")
+    conn = get_connection()
+    conn.execute("BEGIN IMMEDIATE")
+    existing = conn.execute(
+        """SELECT subject, message FROM campaign_leads
+           WHERE campaign_id=? AND lead_id=?""",
+        (campaign_id, lead_id),
+    ).fetchone()
+    if not existing:
+        conn.rollback()
+        conn.close()
+        return None
+
+    normalized_subject = subject.strip() if subject else None
+    normalized_message = message.strip()
+    edited = (
+        existing["subject"] != normalized_subject
+        or existing["message"] != normalized_message
+    )
+    effective_status = "draft" if edited else status
+    cursor = conn.execute(
+        """UPDATE campaign_leads SET subject=?, message=?, status=?
+           WHERE campaign_id=? AND lead_id=?""",
+        (normalized_subject, normalized_message, effective_status,
+         campaign_id, lead_id),
+    )
+    conn.commit()
+    conn.close()
+    return effective_status if cursor.rowcount else None
 
 
 def update_followup_status(campaign_id: int, lead_id: int, step_index: int, status: str) -> bool:

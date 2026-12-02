@@ -1,61 +1,9 @@
 business_name,industry,city,company_size,address,phone,website
-Smile Care Dental Clinic,Dental Clinic,Lahore,small,"12-B Gulberg III, Lahore",+92-42-1112233,https://example.com
-Bright Teeth Dental Studio,Dental Clinic,Lahore,small,"45 MM Alam Road, Lahore",+92-42-1113344,https://www.wikipedia.org
-Lahore Family Dental,Dental Clinic,Lahore,medium,"88 DHA Phase 5, Lahore",+92-42-1114455,
-Al-Shifa Dental Care,Dental Clinic,Lahore,small,"22 Model Town, Lahore",+92-42-1115566,https://www.mozilla.org
-Perfect Smile Clinic,Dental Clinic,Lahore,small,"7 Johar Town, Lahore",+92-42-1116677,
-Orchid Dental Studio,Dental Clinic,Lahore,small,"14 Garden Town, Lahore",+92-42-0000101,https://orchid-dental.example
-Canal View Dental Care,Dental Clinic,Lahore,medium,"26 Canal View, Lahore",+92-42-0000102,https://canal-view-dental.example
-Maple Leaf Family Dentistry,Dental Clinic,Lahore,small,"31 Faisal Town, Lahore",+92-42-0000103,
-The Dental Corner Lahore,Dental Clinic,Lahore,small,"9 Iqbal Town, Lahore",+92-42-0000104,https://dental-corner.example
-Parkside Oral Health Clinic,Dental Clinic,Lahore,medium,"18 Cavalry Ground, Lahore",+92-42-0000105,https://parkside-oral-health.example
-Pearl White Dental Lounge,Dental Clinic,Lahore,small,"42 Wapda Town, Lahore",+92-42-0000106,
-Green Avenue Dental Practice,Dental Clinic,Lahore,small,"6 Green Avenue, Lahore",+92-42-0000107,https://green-avenue-dental.example
-City Centre Dental Care,Dental Clinic,Lahore,medium,"55 Gulberg II, Lahore",+92-42-0000108,https://city-centre-dental.example
-Little Steps Pediatric Dentistry,Dental Clinic,Lahore,small,"11 Model Town, Lahore",+92-42-0000109,
-Canopy Dental and Implant Centre,Dental Clinic,Lahore,medium,"73 DHA Phase 6, Lahore",+92-42-0000110,https://canopy-dental.example
-Riverstone Dental Clinic,Dental Clinic,Lahore,small,"20 Valencia Town, Lahore",+92-42-0000111,https://riverstone-dental.example
-Urban Roots Dental Studio,Dental Clinic,Lahore,small,"38 Bahria Town, Lahore",+92-42-0000112,
-Sunrise Family Dental Lahore,Dental Clinic,Lahore,medium,"15 Allama Iqbal Town, Lahore",+92-42-0000113,https://sunrise-family-dental.example
-Oakwood Orthodontic Clinic,Dental Clinic,Lahore,small,"29 DHA Phase 4, Lahore",+92-42-0000114,https://oakwood-ortho.example
-Bluebird Dental and Wellness,Dental Clinic,Lahore,small,"8 Muslim Town, Lahore",+92-42-0000115,
-Meadowbrook Dental Centre,Dental Clinic,Lahore,medium,"62 Johar Town, Lahore",+92-42-0000116,https://meadowbrook-dental.example
-Kindred Smiles Dental Clinic,Dental Clinic,Lahore,small,"17 Shadman, Lahore",+92-42-0000117,https://kindred-smiles.example
-North Gate Dental Studio,Dental Clinic,Lahore,small,"24 Samanabad, Lahore",+92-42-0000118,
-Ivory Lane Dental Care,Dental Clinic,Lahore,medium,"36 EME Society, Lahore",+92-42-0000119,https://ivory-lane-dental.example
-Evergreen Dental and Braces,Dental Clinic,Lahore,small,"13 Township, Lahore",+92-42-0000120,https://evergreen-braces.example
-West End Dental Practice,Dental Clinic,Lahore,small,"47 DHA Phase 2, Lahore",+92-42-0000121,
-New Leaf Dental Clinic,Dental Clinic,Lahore,medium,"5 Faisal Town, Lahore",+92-42-0000122,https://new-leaf-dental.example
-Silverline Dental Studio,Dental Clinic,Lahore,small,"32 Gulberg III, Lahore",+92-42-0000123,https://silverline-dental.example
-Willow Family Dental Care,Dental Clinic,Lahore,small,"19 Valencia Town, Lahore",+92-42-0000124,
-Bright Path Dental Centre,Dental Clinic,Lahore,medium,"41 Askari 10, Lahore",+92-42-0000125,https://bright-path-dental.example
-Juniper Table Restaurant,Restaurant,Lahore,small,"10 MM Alam Road, Lahore",+92-42-0000201,https://juniper-table.example
-Copper Kettle Kitchen,Restaurant,Lahore,medium,"22 Gulberg III, Lahore",+92-42-0000202,
-Garden District Cafe,Restaurant,Lahore,small,"8 Garden Town, Lahore",+92-42-0000203,https://garden-district-cafe.example
-Canal House Bistro,Restaurant,Lahore,small,"17 Canal Road, Lahore",+92-42-0000204,
-Olive Courtyard Eatery,Restaurant,Lahore,medium,"35 DHA Phase 5, Lahore",+92-42-0000205,https://olive-courtyard.example
-Petal and Pine Salon,Hair Salon,Lahore,small,"14 Gulberg II, Lahore",+92-42-0000301,https://petal-pine-salon.example
-The Velvet Chair Studio,Hair Salon,Lahore,small,"6 Model Town, Lahore",+92-42-0000302,
-Willow Lane Hair House,Hair Salon,Lahore,medium,"29 Johar Town, Lahore",+92-42-0000303,https://willow-lane-hair.example
-Blossom Beauty and Hair,Hair Salon,Lahore,small,"11 Faisal Town, Lahore",+92-42-0000304,
-Modern Mane Salon,Hair Salon,Lahore,small,"42 DHA Phase 6, Lahore",+92-42-0000305,https://modern-mane.example
-Northstar Fitness Club,Fitness Center,Lahore,medium,"20 Gulberg III, Lahore",+92-42-0000401,https://northstar-fitness.example
-Canal Side Strength Studio,Fitness Center,Lahore,small,"9 Garden Town, Lahore",+92-42-0000402,
-Urban Pulse Training,Fitness Center,Lahore,small,"31 Johar Town, Lahore",+92-42-0000403,https://urban-pulse-training.example
-Oakline Wellness Gym,Fitness Center,Lahore,medium,"18 DHA Phase 4, Lahore",+92-42-0000404,
-Momentum Fitness Lahore,Fitness Center,Lahore,small,"7 Wapda Town, Lahore",+92-42-0000405,https://momentum-fitness.example
-Riverside Auto Works,Auto Repair Shop,Lahore,small,"25 Township, Lahore",+92-42-0000501,https://riverside-auto.example
-Gearbox Garage Lahore,Auto Repair Shop,Lahore,medium,"13 Ferozepur Road, Lahore",+92-42-0000502,
-Green Lane Motor Service,Auto Repair Shop,Lahore,small,"40 Faisal Town, Lahore",+92-42-0000503,https://green-lane-motors.example
-Cityline Car Care,Auto Repair Shop,Lahore,small,"5 Gulberg II, Lahore",+92-42-0000504,
-West End Auto Clinic,Auto Repair Shop,Lahore,medium,"28 DHA Phase 2, Lahore",+92-42-0000505,https://west-end-auto.example
-Maple Key Realty,Real Estate Agency,Lahore,small,"16 Gulberg III, Lahore",+92-42-0000601,https://maple-key-realty.example
-Canal View Property Group,Real Estate Agency,Lahore,medium,"33 Garden Town, Lahore",+92-42-0000602,
-North Gate Homes,Real Estate Agency,Lahore,small,"12 DHA Phase 6, Lahore",+92-42-0000603,https://north-gate-homes.example
-Olive Branch Estates,Real Estate Agency,Lahore,small,"21 Johar Town, Lahore",+92-42-0000604,
-Parkside Property Advisors,Real Estate Agency,Lahore,medium,"4 Model Town, Lahore",+92-42-0000605,https://parkside-property.example
-Kind Paws Veterinary Clinic,Veterinary Clinic,Lahore,small,"23 Model Town, Lahore",+92-42-0000701,https://kind-paws-vet.example
-Meadowbrook Animal Care,Veterinary Clinic,Lahore,medium,"15 Johar Town, Lahore",+92-42-0000702,
-Little Lantern Vet Practice,Veterinary Clinic,Lahore,small,"37 Wapda Town, Lahore",+92-42-0000703,https://little-lantern-vet.example
-Canal Side Pet Clinic,Veterinary Clinic,Lahore,small,"8 Garden Town, Lahore",+92-42-0000704,
-Willow Tree Veterinary Centre,Veterinary Clinic,Lahore,medium,"19 DHA Phase 5, Lahore",+92-42-0000705,https://willow-tree-vet.example
+CodeBridge Learning,Programming Coaching,Indore,small,"101 Example Avenue, Indore",,
+ByteWorks Academy,Programming Coaching,Indore,small,"202 Sample Street, Indore",,
+NextStep Coding Lab,Programming Coaching,Indore,medium,"303 Demo Road, Indore",,
+Launchpad Programming Studio,Programming Coaching,Indore,small,"404 Practice Lane, Indore",,
+Central Square Mall,Malls,Indore,medium,"501 Example Avenue, Indore",,
+Riverside Shopping Centre,Malls,Indore,medium,"602 Sample Street, Indore",,
+Northgate Mall,Malls,Indore,small,"703 Demo Road, Indore",,
+Market Street Plaza,Malls,Indore,small,"804 Practice Lane, Indore",,

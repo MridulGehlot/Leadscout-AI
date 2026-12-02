@@ -43,7 +43,8 @@ Copy-Item .env.example .env
 ```
 
 In Bash, use `cp .env.example .env`. Do not overwrite an existing `.env`; it may
-contain your local API keys. Start the dashboard:
+contain your local API keys. In Command Prompt, use
+`if not exist .env copy .env.example .env`. Start the dashboard:
 
 ```powershell
 python app.py
@@ -51,8 +52,33 @@ python app.py
 
 Open http://127.0.0.1:8000
 
+## Accounts and private workspaces
+
+- The dashboard redirects signed-out visitors to **Sign in**. Anyone can
+  register with an email address and a password of at least 12 characters.
+- Each account gets a separate SQLite workspace under `data/workspaces/`.
+  The existing `data/leads.db` is preserved as unassigned legacy data; new
+  accounts start empty and cannot see it or another account's records.
+- Passwords are stored as salted scrypt hashes. Sessions are signed and
+  HTTP-only, and form submissions require a CSRF token. A local session secret
+  is generated in `data/.session-secret` if `SESSION_SECRET` is blank. Keep
+  that file private; use a random secret of at least 32 characters and set
+  `SESSION_HTTPS_ONLY=true` when serving the app over HTTPS.
+- **Forgot password** sends a single-use link that expires after 30 minutes.
+  Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM_EMAIL`, and either
+  `SMTP_STARTTLS=true` (default, usually port 587) or `SMTP_USE_SSL=true`
+  (usually port 465). Add `SMTP_USERNAME` and `SMTP_PASSWORD` if required by
+  your mail server. Set `PUBLIC_BASE_URL` to the URL users can open from their
+  email. Without SMTP configuration, sign-in and registration still work, but
+  password recovery reports that email delivery is unavailable.
+- Registration does not verify email ownership. The app is designed for local
+  use; authentication does not replace HTTPS, backups, SMTP security, or
+  deployment hardening.
+
 ## Using the dashboard
 
+- **Sign in / register:** Create an account to enter its private workspace.
+  Sign out from the top bar when finished.
 - **Leads:** Search by business, industry, or city; filter by CRM stage; and open
   any lead to review its saved research, evidence, confidence, qualification,
   buying signals, and observation history. The list is paginated.
@@ -61,7 +87,8 @@ Open http://127.0.0.1:8000
   `address`, `phone`, `email`, and `website` are optional. Imports add or update
   CRM records without using AI requests.
 - **Find leads:** Run the research pipeline against your selected source.
-  Industry and city filters must match CSV values when using CSV mode. A run
+  Industry and city filters must match CSV values when using CSV mode. The
+  included fictional sample records use `Programming Coaching` and `Indore`. A run
   can process up to 100 leads; each lead makes several AI requests, and larger
   runs take longer.
 - **Manage stages:** Open a lead and change its CRM stage from the detail page.
@@ -91,6 +118,30 @@ Open http://127.0.0.1:8000
 - **Evaluation lab:** View ranking and evidence-coverage metrics for records
   scored and labeled with manually recorded won/lost outcomes, plus recent
   pipeline usage/cost data when configured.
+
+## Added completion safeguards
+
+- Lead scores use a transparent deterministic five-factor breakdown weighted
+  25/25/20/15/15. Hot/Warm/Cold routing uses 75/50 score thresholds; LLM calls
+  no longer assign arbitrary final score numbers.
+- Company website text is split into local chunks and ranked with BM25 plus
+  deterministic dense subword vectors. Chunks remain scoped to their lead and
+  are retrieved with source URLs for research grounding.
+- Research can extract named professional roles from same-host public team or
+  leadership pages. A result is retained only when its name, role, and quoted
+  evidence all match one captured page.
+- Outreach campaign drafts can be saved, edited, approved, or rejected.
+  Edits return a draft to pending review; contact must be logged manually only
+  after a draft is approved.
+- Public website fetches validate `http`/`https` URLs and block loopback,
+  private, link-local, reserved, and local-host targets. Each redirect is
+  revalidated, robots.txt rules and crawl delays are respected, requests are
+  paced per host, the connected peer must be globally routable, and responses
+  are capped at 2 MB.
+- CSV pipeline paths are restricted to `.csv` files inside the project
+  `data` directory.
+- Dashboard sorting and qualification filtering are available for the lead
+  table and CSV export.
 
 ## Intelligence and data limitations
 
@@ -123,6 +174,17 @@ Open http://127.0.0.1:8000
 - LLM token/cost figures depend on provider-reported usage. Set
   `LLM_INPUT_USD_PER_1M` and `LLM_OUTPUT_USD_PER_1M` to your provider's current
   prices to estimate run costs; no price is assumed by default.
+- RAG uses local BM25 and hashed dense subword vectors; these vectors are
+  deterministic lexical representations, not pretrained semantic embeddings.
+  Retrieval requires no extra API key, external embedding service, model
+  download, or vector database.
+- Accounts have separate local SQLite workspaces, but the app has no email
+  ownership verification, administrator roles, or multi-device account
+  management. Do not expose it to untrusted networks.
+- Decision-maker extraction is limited to explicit names and professional
+  roles found on a small number of same-host public pages. It does not search
+  social networks or verify direct email addresses; review cited page evidence
+  before using any result.
 
 ## Project structure
 
@@ -160,12 +222,16 @@ Open http://127.0.0.1:8000
 
 ## Environment variables
 
-See `.env.example` for the full list. Required:
+See `.env.example` for the full list. Required to run AI research:
 - `LLM_PROVIDER` (`google`, `groq`, `anthropic`, or `openai`)
 - The matching provider API key (for example, `GOOGLE_API_KEY` for Google)
 
 `LEAD_SOURCE` defaults to `csv`. `GOOGLE_PLACES_API_KEY` is only needed when
 using Google Places lead discovery.
+
+Password reset additionally requires SMTP settings; `SESSION_SECRET` is
+generated locally if left blank. Keep SMTP credentials and the session secret
+out of source control.
 
 ## Troubleshooting
 
@@ -174,7 +240,8 @@ using Google Places lead discovery.
   app: `python -m pip install --force-reinstall --no-deps "langchain==0.3.30"`.
   Then run `python -m pip install -r requirements.txt`.
 - **CSV pipeline finds no matches:** check that the industry and city values
-  match the CSV rows. The example file uses `Dental Clinic` and `Lahore`.
+  match the CSV rows. The sample file includes `Programming Coaching` and
+  `Malls` in `Indore`.
 - **Google Places discovery fails:** check `LEAD_SOURCE`, the API key, enabled
   Places API, billing, and quota in your Google Cloud project.
 - **Adaptive scoring is unavailable:** record at least six outcomes, including

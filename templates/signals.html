@@ -3,7 +3,7 @@
 {% block content %}
 <section class="page-heading">
     <div><p class="eyebrow">EVIDENCE &amp; INVESTIGATION</p><h1>Market signals</h1><p class="muted">Dated events extracted from website text already saved in your CRM. Nothing is presented as a verified market fact without a source.</p></div>
-    <form method="post" action="/signals/refresh"><button class="button" type="submit">Analyze saved evidence</button></form>
+    <form method="post" action="/signals/refresh"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="button" type="submit">Analyze saved evidence</button></form>
 </section>
 {% if notice %}<div class="notice notice-success" role="status">{{ notice }}</div>{% endif %}
 <section class="detail-card detail-section">
