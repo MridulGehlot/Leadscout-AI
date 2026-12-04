@@ -5,13 +5,14 @@ import re
 import sqlite3
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
 import auth
 import database
 from fastapi.testclient import TestClient
-from graph import run_pipeline
+from graph import _timed_stage, run_pipeline
 
 
 class DashboardTests(unittest.TestCase):
@@ -431,6 +432,27 @@ class DashboardTests(unittest.TestCase):
             "model initialization failed",
             json.loads(stored["state_json"])["errors"],
         )
+
+    def test_pipeline_stage_logs_completion_and_failure_duration(self):
+        lead = {"business_name": "Timing Example"}
+        output = io.StringIO()
+
+        with redirect_stdout(output):
+            result = _timed_stage("Website Audit", lambda state: state)(lead)
+
+        self.assertIs(result, lead)
+        self.assertIn("Timing Example | Website Audit: START", output.getvalue())
+        self.assertRegex(output.getvalue(), r"Website Audit: DONE in \d+\.\d+s")
+
+        def fail(_):
+            raise RuntimeError("stage failed")
+
+        output = io.StringIO()
+        with redirect_stdout(output), self.assertRaisesRegex(RuntimeError, "stage failed"):
+            _timed_stage("Business Research", fail)(lead)
+
+        self.assertIn("Business Research: FAILED after", output.getvalue())
+        self.assertIn("RuntimeError: stage failed", output.getvalue())
 
     def test_database_adds_contact_columns_to_existing_crm(self):
         legacy_path = Path(self.temp_dir.name) / "legacy.db"

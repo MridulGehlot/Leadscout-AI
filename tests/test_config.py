@@ -31,5 +31,21 @@ class GroqConfigurationTests(unittest.TestCase):
         self.assertEqual(model.max_retries, 2)
 
 
+class GoogleConfigurationTests(unittest.TestCase):
+    def test_google_model_fails_fast_on_slow_requests(self):
+        with patch.dict(
+            os.environ,
+            {
+                "LLM_PROVIDER": "google",
+                "GOOGLE_MODEL": "gemini-test",
+                "GOOGLE_API_KEY": "test-key",
+            },
+        ):
+            model = get_llm(temperature=0)
+
+        self.assertEqual(model.timeout, 30)
+        self.assertEqual(model.max_retries, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

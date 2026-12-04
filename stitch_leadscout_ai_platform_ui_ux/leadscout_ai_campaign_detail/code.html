@@ -1,0 +1,358 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TX Cold Chain Q4 — Campaign Detail — LeadScout-AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#111111',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#27272A',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#3F3F46',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4E4E7',
+        'light-on-secondary-container': '#18181B',
+        'light-tertiary': '#A33900',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCE',
+        'light-on-tertiary-container': '#5A1C00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#111111',
+        'light-surface': '#FAFAFA',
+        'light-surface-dim': '#E4E4E7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F5',
+        'light-surface-container': '#ECECEF',
+        'light-surface-container-high': '#E4E4E7',
+        'light-surface-container-highest': '#D4D4D8',
+        'light-on-surface': '#111111',
+        'light-surface-variant': '#E4E4E7',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#D4D4D8',
+        'light-inverse-surface': '#18181B',
+        'light-inverse-on-surface': '#FAFAFA',
+        'light-inverse-primary': '#E4E4E7',
+        'dark-primary': '#FAFAFA',
+        'dark-on-primary': '#111111',
+        'dark-primary-container': '#E4E4E7',
+        'dark-on-primary-container': '#111111',
+        'dark-secondary': '#D4D4D8',
+        'dark-on-secondary': '#18181B',
+        'dark-secondary-container': '#27272A',
+        'dark-on-secondary-container': '#FAFAFA',
+        'dark-tertiary': '#FFB599',
+        'dark-on-tertiary': '#5A1C00',
+        'dark-tertiary-container': '#A33900',
+        'dark-on-tertiary-container': '#FFC9B6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#09090B',
+        'dark-on-background': '#FAFAFA',
+        'dark-surface': '#09090B',
+        'dark-surface-dim': '#09090B',
+        'dark-surface-bright': '#27272A',
+        'dark-surface-container-lowest': '#09090B',
+        'dark-surface-container-low': '#18181B',
+        'dark-surface-container': '#1F1F23',
+        'dark-surface-container-high': '#27272A',
+        'dark-surface-container-highest': '#3F3F46',
+        'dark-on-surface': '#FAFAFA',
+        'dark-surface-variant': '#27272A',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#71717A',
+        'dark-outline-variant': '#27272A',
+        'dark-inverse-surface': '#FAFAFA',
+        'dark-inverse-on-surface': '#18181B',
+        'dark-inverse-primary': '#18181B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Spline Sans"', 'sans-serif'],
+        'label': ['"Spline Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Spline+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-6">
+          <a href="../dashboard-streamlined/DashboardStreamlined.html" class="flex items-center gap-2.5 rounded">
+            <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">radar</span>
+            </span>
+            <span class="font-headline text-headline-sm text-light-on-surface tracking-tight">LeadScout-AI</span>
+          </a>
+          <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-1">
+            <a href="../dashboard-streamlined/DashboardStreamlined.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md">Dashboard</a>
+            <a href="../run-pipeline/RunPipeline.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md">Run Pipeline</a>
+            <a href="../campaigns/Campaigns.html" class="px-3 py-1.5 rounded bg-light-secondary-container/60 text-light-primary font-label text-label-md">Campaigns</a>
+            <a href="../analytics/Analytics.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md">Analytics</a>
+          </nav>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-label text-label-md text-light-on-surface">Maya Lin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-8 flex flex-col gap-6">
+
+      <!-- Breadcrumb & Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <a href="../campaigns/Campaigns.html" class="inline-flex items-center gap-1 font-body text-body-sm text-light-primary hover:underline">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+            <span>Back to Campaigns</span>
+          </a>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">TX Cold Chain &amp; Logistics Q4</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-3.5 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant flex items-center gap-2 tabular-nums">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Campaign spend</span>
+            <span class="font-mono text-mono-md text-light-on-surface">$420.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explicit Product Constraint Banner -->
+      <div class="p-3.5 rounded bg-info-container text-on-info-container flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">info</span>
+        <p class="font-body text-body-sm">
+          LeadScout-AI does not send emails, LinkedIn messages, or WhatsApp messages automatically. Approve drafts, copy them, and log manual contact below.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left: Selected Leads List (4 cols) -->
+        <aside class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded overflow-hidden">
+          <header class="px-4 py-3 bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between">
+            <h2 class="font-headline text-headline-sm text-light-on-surface">Selected leads (3)</h2>
+          </header>
+          <ul class="divide-y divide-light-outline-variant/60">
+            <li class="p-4 bg-light-secondary-container/30 flex items-center justify-between gap-2">
+              <div>
+                <p class="font-body text-body-md font-semibold text-light-on-surface">Northstar Cold Chain</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Marcus Thorne · Score 91</p>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Approved</span>
+            </li>
+            <li class="p-4 hover:bg-light-surface-container-low flex items-center justify-between gap-2">
+              <div>
+                <p class="font-body text-body-md font-semibold text-light-on-surface">Redwood Freight Systems</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Tariq Hassan · Score 62</p>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">Pending</span>
+            </li>
+            <li class="p-4 hover:bg-light-surface-container-low flex items-center justify-between gap-2">
+              <div>
+                <p class="font-body text-body-md font-semibold text-light-on-surface">Apex Precision CNC</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant">David Kowalski · Score 83</p>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-light-surface-container-high text-light-on-surface font-label text-label-sm">Contacted</span>
+            </li>
+          </ul>
+        </aside>
+
+        <!-- Right: Editable Channel Drafts, 3 Follow-ups & Manual Contact Logging (8 cols) -->
+        <section class="lg:col-span-8 flex flex-col gap-6">
+
+          <!-- Channel & Sequence Tabs -->
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded overflow-hidden">
+            <div role="tablist" class="px-4 bg-light-surface-container-low border-b border-light-outline-variant flex flex-wrap gap-1">
+              <button type="button" role="tab" aria-selected="true" data-ch-tab="ch-email" class="ch-tab px-3 py-3 border-b-2 border-light-primary text-light-primary font-label text-label-md">Email</button>
+              <button type="button" role="tab" aria-selected="false" data-ch-tab="ch-linkedin" class="ch-tab px-3 py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-label-md">LinkedIn</button>
+              <button type="button" role="tab" aria-selected="false" data-ch-tab="ch-whatsapp" class="ch-tab px-3 py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-label-md">WhatsApp</button>
+              <button type="button" role="tab" aria-selected="false" data-ch-tab="ch-followups" class="ch-tab px-3 py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-label-md">3 Follow-up Drafts</button>
+            </div>
+
+            <!-- Email Draft -->
+            <div id="ch-email" class="ch-panel p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-headline text-headline-sm text-light-on-surface">Initial Email Draft — Northstar Cold Chain</h2>
+                <div class="flex items-center gap-2">
+                  <button type="button" class="px-3 py-1.5 rounded border border-light-error text-light-error hover:bg-light-error-container/30 font-label text-label-sm">Reject</button>
+                  <button type="button" class="px-3 py-1.5 rounded bg-success text-on-success hover:opacity-90 font-label text-label-sm">Approve</button>
+                </div>
+              </div>
+              <input type="text" value="South Dallas cold-wing capacity &amp; quote intake" aria-label="Email subject" class="w-full rounded border border-light-outline-variant font-body text-body-md">
+              <textarea rows="5" aria-label="Email body" class="w-full rounded border border-light-outline-variant font-body text-body-md">Hi Marcus,
+
+Saw Northstar’s 40,000 sq ft South Dallas expansion and open WMS role. Replacing your downloadable PDF quote form with an interactive pallet capacity estimator could capture expansion inquiries faster. Open to a 15-min chat?</textarea>
+            </div>
+
+            <!-- LinkedIn Draft -->
+            <div id="ch-linkedin" class="ch-panel hidden p-5 flex flex-col gap-4">
+              <h2 class="font-headline text-headline-sm text-light-on-surface">Initial LinkedIn Draft</h2>
+              <textarea rows="4" aria-label="LinkedIn message" class="w-full rounded border border-light-outline-variant font-body text-body-md">Hi Marcus — congrats on Northstar’s South Dallas blast-freezing expansion. Noticed your quote intake still uses a static PDF; happy to share a quick mockup of an automated pallet estimator.</textarea>
+            </div>
+
+            <!-- WhatsApp Draft -->
+            <div id="ch-whatsapp" class="ch-panel hidden p-5 flex flex-col gap-4">
+              <h2 class="font-headline text-headline-sm text-light-on-surface">Initial WhatsApp Draft</h2>
+              <textarea rows="3" aria-label="WhatsApp message" class="w-full rounded border border-light-outline-variant font-body text-body-md">Hi Marcus, Maya from LeadScout-AI here. Congrats on the South Dallas facility expansion — quick question on how you handle incoming pallet quote requests?</textarea>
+            </div>
+
+            <!-- 3 Follow-up Drafts -->
+            <div id="ch-followups" class="ch-panel hidden p-5 flex flex-col gap-4">
+              <div class="p-3 rounded border border-light-outline-variant flex flex-col gap-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-label text-label-md text-light-on-surface">Follow-up #1 (Day 3)</span>
+                  <span class="px-2 py-0.5 rounded bg-light-surface-container-high font-label text-label-sm">Scheduled manually</span>
+                </div>
+                <textarea rows="2" class="w-full rounded border border-light-outline-variant font-body text-body-sm">Bumping this up, Marcus — happy to send a 2-minute video showing how LoneStar Cryo handles online pallet quotes.</textarea>
+              </div>
+              <div class="p-3 rounded border border-light-outline-variant flex flex-col gap-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-label text-label-md text-light-on-surface">Follow-up #2 (Day 7)</span>
+                  <span class="px-2 py-0.5 rounded bg-light-surface-container-low font-label text-label-sm">Pending</span>
+                </div>
+                <textarea rows="2" class="w-full rounded border border-light-outline-variant font-body text-body-sm">Checking in before your Q1 cold-storage intake ramps up—worth a quick look?</textarea>
+              </div>
+              <div class="p-3 rounded border border-light-outline-variant flex flex-col gap-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-label text-label-md text-light-on-surface">Follow-up #3 (Day 14)</span>
+                  <span class="px-2 py-0.5 rounded bg-light-surface-container-low font-label text-label-sm">Pending</span>
+                </div>
+                <textarea rows="2" class="w-full rounded border border-light-outline-variant font-body text-body-sm">Closing the loop for now—feel free to reach out anytime if you revisit quote automation.</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual Contact Logging & Follow-up Status -->
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-5 flex flex-col gap-4">
+            <h2 class="font-headline text-headline-sm text-light-on-surface">Log manual outreach &amp; follow-up status</h2>
+            <form method="post" action="/campaigns/1/log" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <input type="hidden" name="csrf_token" value="csrf_placeholder_token">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Channel used</span>
+                <select class="rounded border border-light-outline-variant font-body text-body-md">
+                  <option>Email (manual)</option>
+                  <option>LinkedIn (manual)</option>
+                  <option>WhatsApp (manual)</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Follow-up status</span>
+                <select class="rounded border border-light-outline-variant font-body text-body-md">
+                  <option>Initial sent</option>
+                  <option>Follow-up 1 sent</option>
+                  <option>Replied</option>
+                  <option>Meeting booked</option>
+                </select>
+              </label>
+              <button type="submit" class="px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md">Log contact</button>
+            </form>
+          </div>
+
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.ch-tab');
+      const panels = document.querySelectorAll('.ch-panel');
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+          const id = t.dataset.chTab;
+          tabs.forEach(function (b) {
+            b.setAttribute('aria-selected', 'false');
+            b.classList.remove('border-light-primary', 'text-light-primary');
+            b.classList.add('border-transparent', 'text-light-on-surface-variant');
+          });
+          t.setAttribute('aria-selected', 'true');
+          t.classList.remove('border-transparent', 'text-light-on-surface-variant');
+          t.classList.add('border-light-primary', 'text-light-primary');
+          panels.forEach(function (p) { p.classList.toggle('hidden', p.id !== id); });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

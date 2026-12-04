@@ -1,0 +1,1037 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — LeadScout-AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#111111',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#27272A',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#3F3F46',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4E4E7',
+        'light-on-secondary-container': '#18181B',
+        'light-tertiary': '#A33900',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCE',
+        'light-on-tertiary-container': '#5A1C00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#111111',
+        'light-surface': '#FAFAFA',
+        'light-surface-dim': '#E4E4E7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F5',
+        'light-surface-container': '#ECECEF',
+        'light-surface-container-high': '#E4E4E7',
+        'light-surface-container-highest': '#D4D4D8',
+        'light-on-surface': '#111111',
+        'light-surface-variant': '#E4E4E7',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#D4D4D8',
+        'light-inverse-surface': '#18181B',
+        'light-inverse-on-surface': '#FAFAFA',
+        'light-inverse-primary': '#E4E4E7',
+        'dark-primary': '#FAFAFA',
+        'dark-on-primary': '#111111',
+        'dark-primary-container': '#E4E4E7',
+        'dark-on-primary-container': '#111111',
+        'dark-secondary': '#D4D4D8',
+        'dark-on-secondary': '#18181B',
+        'dark-secondary-container': '#27272A',
+        'dark-on-secondary-container': '#FAFAFA',
+        'dark-tertiary': '#FFB599',
+        'dark-on-tertiary': '#5A1C00',
+        'dark-tertiary-container': '#A33900',
+        'dark-on-tertiary-container': '#FFC9B6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#09090B',
+        'dark-on-background': '#FAFAFA',
+        'dark-surface': '#09090B',
+        'dark-surface-dim': '#09090B',
+        'dark-surface-bright': '#27272A',
+        'dark-surface-container-lowest': '#09090B',
+        'dark-surface-container-low': '#18181B',
+        'dark-surface-container': '#1F1F23',
+        'dark-surface-container-high': '#27272A',
+        'dark-surface-container-highest': '#3F3F46',
+        'dark-on-surface': '#FAFAFA',
+        'dark-surface-variant': '#27272A',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#71717A',
+        'dark-outline-variant': '#27272A',
+        'dark-inverse-surface': '#FAFAFA',
+        'dark-inverse-on-surface': '#18181B',
+        'dark-inverse-primary': '#18181B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Spline Sans"', 'sans-serif'],
+        'label': ['"Spline Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Spline+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Primary Application Header (base.html shell) -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+        <!-- Brand & Primary Nav -->
+        <div class="flex items-center gap-6">
+          <a href="#dashboard" class="flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded">
+            <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">radar</span>
+            </span>
+            <span class="font-headline text-headline-sm text-light-on-surface tracking-tight">LeadScout-AI</span>
+          </a>
+
+          <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-1">
+            <a href="#dashboard" aria-current="page" class="px-3 py-1.5 rounded bg-light-secondary-container/50 text-light-primary font-label text-label-md inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+              <span>Dashboard</span>
+            </a>
+
+            <!-- CRM & Pipeline Dropdown -->
+            <div class="relative" data-dropdown>
+              <button type="button" data-dropdown-trigger aria-expanded="false" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md inline-flex items-center gap-1 transition-colors duration-state-change">
+                <span>CRM &amp; Pipeline</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+              </button>
+              <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-52 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-sm py-1 z-40">
+                <a href="#leads" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Leads / CRM</a>
+                <a href="#run-pipeline" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Run Pipeline</a>
+                <a href="#ask" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Ask (SQL Assistant)</a>
+              </div>
+            </div>
+
+            <!-- Outreach Dropdown -->
+            <div class="relative" data-dropdown>
+              <button type="button" data-dropdown-trigger aria-expanded="false" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md inline-flex items-center gap-1 transition-colors duration-state-change">
+                <span>Outreach</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+              </button>
+              <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-48 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-sm py-1 z-40">
+                <a href="#campaigns" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Campaigns</a>
+                <a href="#analytics" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Analytics</a>
+              </div>
+            </div>
+
+            <!-- Intelligence Dropdown -->
+            <div class="relative" data-dropdown>
+              <button type="button" data-dropdown-trigger aria-expanded="false" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md inline-flex items-center gap-1 transition-colors duration-state-change">
+                <span>Intelligence</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+              </button>
+              <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-48 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-sm py-1 z-40">
+                <a href="#signals" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Signals</a>
+                <a href="#opportunities" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Opportunities</a>
+                <a href="#research" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Research</a>
+                <a href="#network" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Network</a>
+                <a href="#monitoring" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Monitoring</a>
+              </div>
+            </div>
+
+            <!-- System Dropdown -->
+            <div class="relative" data-dropdown>
+              <button type="button" data-dropdown-trigger aria-expanded="false" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md inline-flex items-center gap-1 transition-colors duration-state-change">
+                <span>System</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+              </button>
+              <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-44 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-sm py-1 z-40">
+                <a href="#evaluation" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Evaluation</a>
+                <a href="#settings" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Settings</a>
+              </div>
+            </div>
+          </nav>
+        </div>
+
+        <!-- User Profile & Mobile Menu -->
+        <div class="flex items-center gap-3">
+          <div class="relative" data-dropdown>
+            <button type="button" data-dropdown-trigger aria-expanded="false" class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface transition-colors duration-state-change">
+              <span class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm flex items-center justify-center">ML</span>
+              <span class="hidden sm:inline font-label text-label-md text-light-on-surface">Maya Lin</span>
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+            </button>
+            <div data-dropdown-menu class="hidden absolute right-0 mt-1 w-52 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-sm py-1 z-40">
+              <div class="px-3 py-2 border-b border-light-outline-variant/60">
+                <p class="font-label text-label-md text-light-on-surface">Maya Lin</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant">maya.lin@leadscout.local</p>
+              </div>
+              <a href="#settings" class="flex items-center gap-2 px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">person</span>
+                <span>Profile &amp; Workspace</span>
+              </a>
+              <form method="post" action="/logout">
+                <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 font-body text-body-md text-light-error hover:bg-light-error-container/30 text-left">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+                  <span>Sign out</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <button type="button" id="mobile-nav-toggle" aria-label="Toggle navigation menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer (hidden by default) -->
+      <div id="mobile-nav-panel" class="hidden lg:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-4 py-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-body text-body-md">
+          <a href="#dashboard" class="px-3 py-2 rounded bg-light-secondary-container/50 text-light-primary font-label text-label-md">Dashboard</a>
+          <a href="#leads" class="px-3 py-2 rounded text-light-on-surface hover:bg-light-surface-container-low">Leads / CRM</a>
+          <a href="#run-pipeline" class="px-3 py-2 rounded text-light-on-surface hover:bg-light-surface-container-low">Run Pipeline</a>
+          <a href="#ask" class="px-3 py-2 rounded text-light-on-surface hover:bg-light-surface-container-low">Ask</a>
+          <a href="#campaigns" class="px-3 py-2 rounded text-light-on-surface hover:bg-light-surface-container-low">Campaigns</a>
+          <a href="#analytics" class="px-3 py-2 rounded text-light-on-surface hover:bg-light-surface-container-low">Analytics</a>
+          <a href="#signals" class="px-3 py-2 rounded text-light-on-surface hover:bg-light-surface-container-low">Signals</a>
+          <a href="#opportunities" class="px-3 py-2 rounded text-light-on-surface hover:bg-light-surface-container-low">Opportunities</a>
+          <a href="#research" class="px-3 py-2 rounded text-light-on-surface hover:bg-light-surface-container-low">Research</a>
+          <a href="#network" class="px-3 py-2 rounded text-light-on-surface hover:bg-light-surface-container-low">Network</a>
+          <a href="#monitoring" class="px-3 py-2 rounded text-light-on-surface hover:bg-light-surface-container-low">Monitoring</a>
+          <a href="#evaluation" class="px-3 py-2 rounded text-light-on-surface hover:bg-light-surface-container-low">Evaluation</a>
+          <a href="#settings" class="px-3 py-2 rounded text-light-on-surface hover:bg-light-surface-container-low">Settings</a>
+        </div>
+      </div>
+
+      <!-- Utility Sub-bar: SQLite Workspace, Pipeline Status Pill & Primary Actions -->
+      <div class="bg-light-surface-container-low border-t border-light-outline-variant/60">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 min-h-[44px] py-1.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="inline-flex items-center gap-1.5 text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">database</span>
+              <span class="font-mono text-mono-sm">workspace: tx_midmarket_q4.sqlite</span>
+            </div>
+            <span class="hidden sm:inline text-light-outline-variant" aria-hidden="true">|</span>
+            <a href="#run-pipeline" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container hover:opacity-90 transition-opacity">
+              <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+              <span class="font-label text-label-sm">Run #412 · 10/10 stages · Dec 2, 08:14</span>
+            </a>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <a href="#ask" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">terminal</span>
+              <span>Ask CRM</span>
+            </a>
+            <!-- COMPONENT: button-with-icon -->
+            <a href="#run-pipeline" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+              <span class="font-label text-label-md" data-design-text-token="label-lg">Run pipeline</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+
+      <!-- Page Title & Quick Context -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">CRM Dashboard</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Deterministic 5-factor lead scoring, qualification stages, and pipeline activity across your local workspace.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="toggle-drawer-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+            <span id="toggle-drawer-label">Hide activity panel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5-Metric KPI Strip -->
+      <section aria-label="Lead metrics summary" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <!-- Total Leads -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-4 flex flex-col gap-2">
+          <header class="flex items-center justify-between gap-2">
+            <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Total leads</h2>
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">group</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-2">
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">1,284</p>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">+48 7d</span>
+          </div>
+        </article>
+
+        <!-- Hot Leads -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-4 flex flex-col gap-2">
+          <header class="flex items-center justify-between gap-2">
+            <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Hot leads</h2>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm">80–100</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-2">
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">94</p>
+            <span class="font-mono text-mono-sm text-light-tertiary tabular-nums" data-design-text-token="mono-sm">7.3%</span>
+          </div>
+        </article>
+
+        <!-- Warm Leads -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-4 flex flex-col gap-2">
+          <header class="flex items-center justify-between gap-2">
+            <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Warm leads</h2>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">55–79</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-2">
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">312</p>
+            <span class="font-mono text-mono-sm text-warning tabular-nums" data-design-text-token="mono-sm">24.3%</span>
+          </div>
+        </article>
+
+        <!-- Cold Leads -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-4 flex flex-col gap-2">
+          <header class="flex items-center justify-between gap-2">
+            <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Cold leads</h2>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm">0–54</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-2">
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">640</p>
+            <span class="font-mono text-mono-sm text-info tabular-nums" data-design-text-token="mono-sm">49.8%</span>
+          </div>
+        </article>
+
+        <!-- Qualified Leads -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-4 flex flex-col gap-2">
+          <header class="flex items-center justify-between gap-2">
+            <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Qualified leads</h2>
+            <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-2">
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">238</p>
+            <span class="font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">18.5%</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Workspace Split: Main CRM Leads Table + Activity/Pipeline Rail -->
+      <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Centerpiece: Leads CRM Table -->
+        <section id="leads-table-col" aria-label="Leads CRM table" class="lg:col-span-9 bg-light-surface-container-lowest border border-light-outline-variant rounded overflow-hidden flex flex-col">
+
+          <!-- Table Toolbar: Search, Stage Filters, Sort & CSV Export -->
+          <div class="p-4 border-b border-light-outline-variant flex flex-col gap-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <!-- Search Input -->
+              <div class="relative flex-1 max-w-md">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                <input id="lead-search" type="search" placeholder="Search company, domain, city, or contact..." aria-label="Search leads" class="w-full pl-9 pr-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </div>
+
+              <!-- Sort & CSV Export -->
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-2">
+                  <span class="font-label text-label-md text-light-on-surface-variant">Sort</span>
+                  <select id="lead-sort" aria-label="Sort leads" class="rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md py-1.5 pl-3 pr-8 focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                    <option value="score-desc">Score: High to Low</option>
+                    <option value="score-asc">Score: Low to High</option>
+                    <option value="name-asc">Company: A–Z</option>
+                    <option value="recent">Updated: Most Recent</option>
+                  </select>
+                </label>
+
+                <!-- COMPONENT: button-secondary -->
+                <button id="export-csv-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">download</span>
+                  <span class="font-label text-label-md" data-design-text-token="label-lg">Export CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- CRM Stage Filter Pills -->
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by CRM stage">
+              <button type="button" data-stage-filter="all" class="stage-filter-btn px-2.5 py-1 rounded bg-light-primary text-light-on-primary font-label text-label-sm transition-colors">All (1,284)</button>
+              <button type="button" data-stage-filter="Qualified" class="stage-filter-btn px-2.5 py-1 rounded bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-sm transition-colors">Qualified (238)</button>
+              <button type="button" data-stage-filter="Researched" class="stage-filter-btn px-2.5 py-1 rounded bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-sm transition-colors">Researched (412)</button>
+              <button type="button" data-stage-filter="Contacted" class="stage-filter-btn px-2.5 py-1 rounded bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-sm transition-colors">Contacted (164)</button>
+              <button type="button" data-stage-filter="New" class="stage-filter-btn px-2.5 py-1 rounded bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-sm transition-colors">New (390)</button>
+              <button type="button" data-stage-filter="Won" class="stage-filter-btn px-2.5 py-1 rounded bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-sm transition-colors">Won (80)</button>
+            </div>
+          </div>
+
+          <!-- Responsive Data Table -->
+          <!-- COMPONENT: table-interactive -->
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="w-10 px-4 py-3">
+                    <input type="checkbox" id="select-all-leads" aria-label="Select all visible leads" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-light-on-surface-variant">
+                    <span class="font-label text-label-md" data-design-text-token="label-md">Company</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-light-on-surface-variant">
+                    <span class="font-label text-label-md" data-design-text-token="label-md">Temp</span>
+                  </th>
+                  <th scope="col" aria-sort="descending" class="px-4 py-3 text-light-primary">
+                    <span class="font-label text-label-md inline-flex items-center gap-1" data-design-text-token="label-md">
+                      Score
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_downward</span>
+                    </span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-light-on-surface-variant">
+                    <span class="font-label text-label-md" data-design-text-token="label-md">CRM Stage</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-light-on-surface-variant">
+                    <span class="font-label text-label-md" data-design-text-token="label-md">Contact</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-light-on-surface-variant">
+                    <span class="font-label text-label-md" data-design-text-token="label-md">Updated</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-right text-light-on-surface-variant">
+                    <span class="font-label text-label-md" data-design-text-token="label-md">Action</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="leads-tbody" class="divide-y divide-light-outline-variant/60">
+                <!-- Row 1 -->
+                <tr class="lead-row hover:bg-light-surface-container-low transition-colors duration-state-change" data-name="Northstar Cold Chain" data-score="91" data-stage="Qualified" data-search="northstar cold chain northstarcold.com dallas tx logistics">
+                  <td class="px-4 py-3">
+                    <input type="checkbox" aria-label="Select Northstar Cold Chain" class="lead-checkbox rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-col">
+                      <a href="#lead-detail-1" class="font-body text-body-md font-semibold text-light-on-surface hover:text-light-primary" data-design-text-token="body-md">Northstar Cold Chain</a>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">northstarcold.com · Dallas, TX</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span data-component-id="badge-hot" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-tertiary" aria-hidden="true"></span>
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Hot</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 tabular-nums">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">91</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant">/100</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Qualified</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-col">
+                      <span class="font-body text-body-md text-light-on-surface">Marcus Thorne</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">VP Operations</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Dec 2, 08:12</td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="#lead-detail-1" class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-light-outline-variant text-light-primary hover:bg-light-secondary-container/30 font-label text-label-sm">
+                      <span>Inspect</span>
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Row 2 -->
+                <tr class="lead-row hover:bg-light-surface-container-low transition-colors duration-state-change" data-name="Veridian Dental Group" data-score="88" data-stage="Qualified" data-search="veridian dental group veridiandental.com austin tx healthcare">
+                  <td class="px-4 py-3">
+                    <input type="checkbox" aria-label="Select Veridian Dental Group" class="lead-checkbox rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-col">
+                      <a href="#lead-detail-2" class="font-body text-body-md font-semibold text-light-on-surface hover:text-light-primary" data-design-text-token="body-md">Veridian Dental Group</a>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">veridiandental.com · Austin, TX</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span data-component-id="badge-hot" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-tertiary" aria-hidden="true"></span>
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Hot</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 tabular-nums">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">88</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant">/100</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Qualified</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-col">
+                      <span class="font-body text-body-md text-light-on-surface">Dr. Elena Vance</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">Managing Partner</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Dec 2, 08:09</td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="#lead-detail-2" class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-light-outline-variant text-light-primary hover:bg-light-secondary-container/30 font-label text-label-sm">
+                      <span>Inspect</span>
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Row 3 -->
+                <tr class="lead-row hover:bg-light-surface-container-low transition-colors duration-state-change" data-name="Apex Precision CNC" data-score="83" data-stage="Contacted" data-search="apex precision cnc apexprecision.io houston tx manufacturing">
+                  <td class="px-4 py-3">
+                    <input type="checkbox" aria-label="Select Apex Precision CNC" class="lead-checkbox rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-col">
+                      <a href="#lead-detail-3" class="font-body text-body-md font-semibold text-light-on-surface hover:text-light-primary" data-design-text-token="body-md">Apex Precision CNC</a>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">apexprecision.io · Houston, TX</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span data-component-id="badge-hot" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-tertiary" aria-hidden="true"></span>
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Hot</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 tabular-nums">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">83</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant">/100</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Contacted</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-col">
+                      <span class="font-body text-body-md text-light-on-surface">David Kowalski</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">Plant Director</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Dec 1, 17:42</td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="#lead-detail-3" class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-light-outline-variant text-light-primary hover:bg-light-secondary-container/30 font-label text-label-sm">
+                      <span>Inspect</span>
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Row 4 -->
+                <tr class="lead-row hover:bg-light-surface-container-low transition-colors duration-state-change" data-name="Brazos Commercial HVAC" data-score="74" data-stage="Researched" data-search="brazos commercial hvac brazoshvac.com waco tx construction">
+                  <td class="px-4 py-3">
+                    <input type="checkbox" aria-label="Select Brazos Commercial HVAC" class="lead-checkbox rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-col">
+                      <a href="#lead-detail-4" class="font-body text-body-md font-semibold text-light-on-surface hover:text-light-primary" data-design-text-token="body-md">Brazos Commercial HVAC</a>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">brazoshvac.com · Waco, TX</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span data-component-id="badge-warm" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container">
+                      <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Warm</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 tabular-nums">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">74</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant">/100</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-light-surface-container-high text-light-on-surface font-label text-label-sm">Researched</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-col">
+                      <span class="font-body text-body-md text-light-on-surface">Sandra Alvarez</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">Service Manager</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Dec 1, 15:20</td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="#lead-detail-4" class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-light-outline-variant text-light-primary hover:bg-light-secondary-container/30 font-label text-label-sm">
+                      <span>Inspect</span>
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Row 5 -->
+                <tr class="lead-row hover:bg-light-surface-container-low transition-colors duration-state-change" data-name="Solis Orthopedics" data-score="68" data-stage="Researched" data-search="solis orthopedics solisortho.org san antonio tx healthcare">
+                  <td class="px-4 py-3">
+                    <input type="checkbox" aria-label="Select Solis Orthopedics" class="lead-checkbox rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-col">
+                      <a href="#lead-detail-5" class="font-body text-body-md font-semibold text-light-on-surface hover:text-light-primary" data-design-text-token="body-md">Solis Orthopedics</a>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">solisortho.org · San Antonio, TX</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span data-component-id="badge-warm" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container">
+                      <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Warm</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 tabular-nums">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">68</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant">/100</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-light-surface-container-high text-light-on-surface font-label text-label-sm">Researched</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="font-body text-body-sm text-light-on-surface-variant italic">No direct contact</span>
+                  </td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Dec 1, 11:05</td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="#lead-detail-5" class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-light-outline-variant text-light-primary hover:bg-light-secondary-container/30 font-label text-label-sm">
+                      <span>Inspect</span>
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Row 6 -->
+                <tr class="lead-row hover:bg-light-surface-container-low transition-colors duration-state-change" data-name="Redwood Freight Systems" data-score="62" data-stage="Won" data-search="redwood freight systems redwoodfreight.com fort worth tx logistics">
+                  <td class="px-4 py-3">
+                    <input type="checkbox" aria-label="Select Redwood Freight Systems" class="lead-checkbox rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-col">
+                      <a href="#lead-detail-6" class="font-body text-body-md font-semibold text-light-on-surface hover:text-light-primary" data-design-text-token="body-md">Redwood Freight Systems</a>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">redwoodfreight.com · Fort Worth, TX</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span data-component-id="badge-warm" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container">
+                      <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Warm</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 tabular-nums">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">62</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant">/100</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Won</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-col">
+                      <span class="font-body text-body-md text-light-on-surface">Tariq Hassan</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">Fleet Coordinator</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Nov 30, 14:48</td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="#lead-detail-6" class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-light-outline-variant text-light-primary hover:bg-light-secondary-container/30 font-label text-label-sm">
+                      <span>Inspect</span>
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Row 7 -->
+                <tr class="lead-row hover:bg-light-surface-container-low transition-colors duration-state-change" data-name="Hill Country Dental Lab" data-score="41" data-stage="New" data-search="hill country dental lab hcdentallab.com round rock tx healthcare">
+                  <td class="px-4 py-3">
+                    <input type="checkbox" aria-label="Select Hill Country Dental Lab" class="lead-checkbox rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex flex-col">
+                      <a href="#lead-detail-7" class="font-body text-body-md font-semibold text-light-on-surface hover:text-light-primary" data-design-text-token="body-md">Hill Country Dental Lab</a>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">hcdentallab.com · Round Rock, TX</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span data-component-id="badge-cold" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-info-container text-on-info-container">
+                      <span class="w-1.5 h-1.5 rounded-full bg-info" aria-hidden="true"></span>
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Cold</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 tabular-nums">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">41</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant">/100</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">New</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="font-body text-body-sm text-light-on-surface-variant italic">No direct contact</span>
+                  </td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Nov 29, 09:30</td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="#lead-detail-7" class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-light-outline-variant text-light-primary hover:bg-light-secondary-container/30 font-label text-label-sm">
+                      <span>Inspect</span>
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State (shown when search/filter yields 0 rows) -->
+          <div id="leads-empty-state" class="hidden p-10 text-center flex flex-col items-center gap-2">
+            <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">search_off</span>
+            <p class="font-headline text-headline-sm text-light-on-surface">No matching leads in this view</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Clear your search query or switch CRM stage filters to view all 1,284 records.</p>
+          </div>
+
+          <!-- Pagination Footer -->
+          <div class="px-4 py-3 border-t border-light-outline-variant bg-light-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+              Showing <span id="visible-count" class="font-semibold text-light-on-surface">1–7</span> of <span class="font-semibold text-light-on-surface">1,284</span> leads
+            </p>
+            <nav aria-label="Table pagination" class="inline-flex items-center gap-1">
+              <button type="button" disabled class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant cursor-not-allowed font-label text-label-sm inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_left</span>
+                <span>Prev</span>
+              </button>
+              <button type="button" aria-current="page" class="px-2.5 py-1 rounded bg-light-primary text-light-on-primary font-mono text-mono-sm">1</button>
+              <button type="button" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-mono text-mono-sm">2</button>
+              <button type="button" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-mono text-mono-sm">3</button>
+              <span class="px-1.5 text-light-on-surface-variant font-mono text-mono-sm">…</span>
+              <button type="button" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-mono text-mono-sm">184</button>
+              <button type="button" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-sm inline-flex items-center gap-1">
+                <span>Next</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+              </button>
+            </nav>
+          </div>
+        </section>
+
+        <!-- Right Rail: Pipeline Overview & Recent Activity -->
+        <aside id="activity-rail" aria-label="Pipeline overview and recent activity" class="lg:col-span-3 flex flex-col gap-6">
+
+          <!-- Pipeline Overview Card -->
+          <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-4 flex flex-col gap-4">
+            <header class="flex items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-sm text-light-on-surface">Pipeline overview</h2>
+              <a href="#run-pipeline" class="font-label text-label-sm text-light-primary hover:underline">View runs</a>
+            </header>
+
+            <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant/60 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-md text-light-on-surface">Run #412 · Austin Healthcare</span>
+                <span class="font-mono text-mono-sm text-success">10/10</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">48 researched · 2 audit timeouts retained</p>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between font-body text-body-sm">
+                  <span class="text-light-on-surface-variant">Discovered</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">1,284</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                  <div class="h-full bg-light-primary rounded-full" style="width: 100%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between font-body text-body-sm">
+                  <span class="text-light-on-surface-variant">Researched &amp; Scored</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">894</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                  <div class="h-full bg-light-primary rounded-full" style="width: 70%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between font-body text-body-sm">
+                  <span class="text-light-on-surface-variant">Qualified</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">238</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                  <div class="h-full bg-success rounded-full" style="width: 19%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between font-body text-body-sm">
+                  <span class="text-light-on-surface-variant">Outreach Drafted</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">164</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                  <div class="h-full bg-warning rounded-full" style="width: 13%;"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Recent Activity Card -->
+          <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-4 flex flex-col gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-sm text-light-on-surface">Recent activity</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">Today</span>
+            </header>
+
+            <ul class="divide-y divide-light-outline-variant/60">
+              <li class="py-2.5 first:pt-0 flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-[18px] text-success mt-0.5" aria-hidden="true">check_circle</span>
+                <div class="flex flex-col gap-0.5">
+                  <p class="font-body text-body-sm text-light-on-surface">Pipeline Run #412 completed 10/10 stages for Austin Healthcare.</p>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">08:14 · Pipeline</span>
+                </div>
+              </li>
+              <li class="py-2.5 flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-[18px] text-light-primary mt-0.5" aria-hidden="true">edit_note</span>
+                <div class="flex flex-col gap-0.5">
+                  <p class="font-body text-body-sm text-light-on-surface text-pretty">Email &amp; LinkedIn drafts approved for Northstar Cold Chain.</p>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">07:52 · Campaigns</span>
+                </div>
+              </li>
+              <li class="py-2.5 flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-[18px] text-warning mt-0.5" aria-hidden="true">monitor_heart</span>
+                <div class="flex flex-col gap-0.5">
+                  <p class="font-body text-body-sm text-light-on-surface">On-demand check detected pricing page update on apexprecision.io.</p>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">Yesterday · Monitoring</span>
+                </div>
+              </li>
+              <li class="py-2.5 last:pb-0 flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-[18px] text-light-tertiary mt-0.5" aria-hidden="true">bolt</span>
+                <div class="flex flex-col gap-0.5">
+                  <p class="font-body text-body-sm text-light-on-surface">Hiring signal extracted for Veridian Dental Group (2 clinic roles).</p>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">Yesterday · Signals</span>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+        </aside>
+      </div>
+    </main>
+
+    <!-- Toast Notification for CSV Export / Actions -->
+    <div id="action-toast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 bg-light-inverse-surface text-light-inverse-on-surface px-4 py-2.5 rounded shadow-sm flex items-center gap-2.5">
+      <span class="material-symbols-outlined text-[18px] text-light-inverse-primary" aria-hidden="true">info</span>
+      <span id="action-toast-text" class="font-body text-body-sm">Exporting filtered leads from SQLite workspace...</span>
+    </div>
+
+  </div>
+
+  <!-- Minimal Vanilla JS (app.js pattern) -->
+  <script>
+    (function () {
+      // 1. Navigation dropdowns
+      const dropdowns = document.querySelectorAll('[data-dropdown]');
+      dropdowns.forEach(function (dd) {
+        const trigger = dd.querySelector('[data-dropdown-trigger]');
+        const menu = dd.querySelector('[data-dropdown-menu]');
+        if (!trigger || !menu) return;
+        trigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const isOpen = !menu.classList.contains('hidden');
+          document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+          document.querySelectorAll('[data-dropdown-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+          if (!isOpen) {
+            menu.classList.remove('hidden');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+      document.addEventListener('click', function () {
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (m) { m.classList.add('hidden'); });
+        document.querySelectorAll('[data-dropdown-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+      });
+
+      // 2. Mobile menu toggle
+      const mobileToggle = document.getElementById('mobile-nav-toggle');
+      const mobilePanel = document.getElementById('mobile-nav-panel');
+      if (mobileToggle && mobilePanel) {
+        mobileToggle.addEventListener('click', function () {
+          mobilePanel.classList.toggle('hidden');
+        });
+      }
+
+      // 3. Collapsible Activity Rail
+      const toggleDrawerBtn = document.getElementById('toggle-drawer-btn');
+      const toggleDrawerLabel = document.getElementById('toggle-drawer-label');
+      const activityRail = document.getElementById('activity-rail');
+      const leadsTableCol = document.getElementById('leads-table-col');
+      if (toggleDrawerBtn && activityRail && leadsTableCol) {
+        toggleDrawerBtn.addEventListener('click', function () {
+          const hidden = activityRail.classList.toggle('hidden');
+          if (hidden) {
+            leadsTableCol.classList.remove('lg:col-span-9');
+            leadsTableCol.classList.add('lg:col-span-12');
+            toggleDrawerLabel.textContent = 'Show activity panel';
+          } else {
+            leadsTableCol.classList.remove('lg:col-span-12');
+            leadsTableCol.classList.add('lg:col-span-9');
+            toggleDrawerLabel.textContent = 'Hide activity panel';
+          }
+        });
+      }
+
+      // 4. Client-side table search, stage filter, and sort
+      const searchInput = document.getElementById('lead-search');
+      const stageBtns = document.querySelectorAll('.stage-filter-btn');
+      const sortSelect = document.getElementById('lead-sort');
+      const tbody = document.getElementById('leads-tbody');
+      const emptyState = document.getElementById('leads-empty-state');
+      const visibleCount = document.getElementById('visible-count');
+      let activeStage = 'all';
+
+      function filterAndSortRows() {
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const rows = Array.from(tbody.querySelectorAll('.lead-row'));
+        const sortVal = sortSelect ? sortSelect.value : 'score-desc';
+
+        rows.sort(function (a, b) {
+          if (sortVal === 'score-desc') return Number(b.dataset.score) - Number(a.dataset.score);
+          if (sortVal === 'score-asc') return Number(a.dataset.score) - Number(b.dataset.score);
+          if (sortVal === 'name-asc') return a.dataset.name.localeCompare(b.dataset.name);
+          return 0;
+        });
+        rows.forEach(function (r) { tbody.appendChild(r); });
+
+        let shown = 0;
+        rows.forEach(function (row) {
+          const matchesStage = activeStage === 'all' || row.dataset.stage === activeStage;
+          const matchesQuery = !query || row.dataset.search.indexOf(query) !== -1;
+          if (matchesStage && matchesQuery) {
+            row.classList.remove('hidden');
+            shown += 1;
+          } else {
+            row.classList.add('hidden');
+          }
+        });
+
+        if (emptyState) {
+          emptyState.classList.toggle('hidden', shown > 0);
+        }
+        if (visibleCount) {
+          visibleCount.textContent = shown === 0 ? '0' : '1–' + shown;
+        }
+      }
+
+      if (searchInput) searchInput.addEventListener('input', filterAndSortRows);
+      if (sortSelect) sortSelect.addEventListener('change', filterAndSortRows);
+      stageBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeStage = btn.dataset.stageFilter;
+          stageBtns.forEach(function (b) {
+            b.classList.remove('bg-light-primary', 'text-light-on-primary');
+            b.classList.add('bg-light-surface-container-low', 'text-light-on-surface-variant');
+          });
+          btn.classList.remove('bg-light-surface-container-low', 'text-light-on-surface-variant');
+          btn.classList.add('bg-light-primary', 'text-light-on-primary');
+          filterAndSortRows();
+        });
+      });
+
+      // 5. Select-all checkbox
+      const selectAll = document.getElementById('select-all-leads');
+      if (selectAll) {
+        selectAll.addEventListener('change', function () {
+          document.querySelectorAll('.lead-checkbox').forEach(function (cb) {
+            cb.checked = selectAll.checked;
+          });
+        });
+      }
+
+      // 6. Export CSV feedback toast
+      const exportBtn = document.getElementById('export-csv-btn');
+      const toast = document.getElementById('action-toast');
+      if (exportBtn && toast) {
+        exportBtn.addEventListener('click', function () {
+          toast.classList.remove('hidden');
+          setTimeout(function () { toast.classList.add('hidden'); }, 3000);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

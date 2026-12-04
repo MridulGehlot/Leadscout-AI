@@ -18,7 +18,8 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from fastapi import Depends, FastAPI, Form, File, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
@@ -26,6 +27,7 @@ from starlette.middleware.sessions import SessionMiddleware
 import auth
 from auth import get_session_secret
 from auth_routes import router as auth_router
+from api_routes import router as api_router
 from database import (
     count_leads,
     create_campaign,
@@ -56,7 +58,7 @@ from agents.dashboard_agent import ask_dashboard
 from agents.monitoring import check_monitored_websites
 from adaptive import train_adaptive_model
 from campaigns import build_campaign_draft
-from config import LEAD_SOURCE, SESSION_HTTPS_ONLY
+from config import FRONTEND_ORIGINS, LEAD_SOURCE, SESSION_HTTPS_ONLY
 from opportunity_engine import product_fit, research_completeness
 from intelligence_service import refresh_market_intelligence
 from database import (
@@ -81,11 +83,15 @@ def _template_context(request: Request) -> dict:
 
 
 async def _require_csrf(request: Request) -> None:
-    if request.method != "POST":
+    if request.method not in {"POST", "PUT", "PATCH", "DELETE"}:
         return
     expected = request.session.get("csrf_token")
-    form = await request.form()
-    submitted = form.get("_csrf") or request.headers.get("x-csrf-token")
+    submitted = request.headers.get("x-csrf-token")
+    if not submitted:
+        content_type = request.headers.get("content-type", "")
+        if "application/x-www-form-urlencoded" in content_type or "multipart/form-data" in content_type:
+            form = await request.form()
+            submitted = form.get("_csrf")
     if (
         not isinstance(expected, str)
         or not isinstance(submitted, str)
@@ -105,6 +111,7 @@ templates = Jinja2Templates(
 app.state.templates = templates
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(auth_router)
+app.include_router(api_router)
 
 CRM_STAGES = ["New Lead", "Contacted", "Replied", "Meeting Scheduled", "Won", "Lost"]
 PAGE_SIZE = 25
@@ -127,6 +134,11 @@ async def authenticate_and_select_workspace(request: Request, call_next):
         "/register",
         "/forgot-password",
         "/reset-password",
+        "/api/auth/csrf",
+        "/api/auth/login",
+        "/api/auth/register",
+        "/api/auth/forgot-password",
+        "/api/auth/reset-password",
     }:
         if "user_id" in request.session:
             user_id = request.session.get("user_id")
@@ -142,6 +154,8 @@ async def authenticate_and_select_workspace(request: Request, call_next):
     user_id = request.session.get("user_id")
     session_version = request.session.get("session_version")
     if not isinstance(user_id, int) or not isinstance(session_version, int):
+        if path.startswith("/api/"):
+            return JSONResponse({"detail": "Authentication required"}, status_code=401)
         destination = path
         if request.url.query:
             destination += "?" + request.url.query
@@ -153,6 +167,8 @@ async def authenticate_and_select_workspace(request: Request, call_next):
     user = auth.get_user(user_id)
     if not user or user["session_version"] != session_version:
         request.session.clear()
+        if path.startswith("/api/"):
+            return JSONResponse({"detail": "Authentication required"}, status_code=401)
         return RedirectResponse("/login", status_code=303)
 
     request.state.user = user
@@ -177,6 +193,13 @@ app.add_middleware(
     max_age=12 * 60 * 60,
     same_site="lax",
     https_only=SESSION_HTTPS_ONLY,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(FRONTEND_ORIGINS),
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -812,4 +835,9 @@ def evaluation_page(request: Request):
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(
+        app,
+        host="127.0.0.1",
+        port=8000,
+        timeout_graceful_shutdown=5,
+    )

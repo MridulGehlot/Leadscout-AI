@@ -1,0 +1,397 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campaigns — LeadScout-AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#111111',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#27272A',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#3F3F46',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4E4E7',
+        'light-on-secondary-container': '#18181B',
+        'light-tertiary': '#A33900',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCE',
+        'light-on-tertiary-container': '#5A1C00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#111111',
+        'light-surface': '#FAFAFA',
+        'light-surface-dim': '#E4E4E7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F5',
+        'light-surface-container': '#ECECEF',
+        'light-surface-container-high': '#E4E4E7',
+        'light-surface-container-highest': '#D4D4D8',
+        'light-on-surface': '#111111',
+        'light-surface-variant': '#E4E4E7',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#D4D4D8',
+        'light-inverse-surface': '#18181B',
+        'light-inverse-on-surface': '#FAFAFA',
+        'light-inverse-primary': '#E4E4E7',
+        'dark-primary': '#FAFAFA',
+        'dark-on-primary': '#111111',
+        'dark-primary-container': '#E4E4E7',
+        'dark-on-primary-container': '#111111',
+        'dark-secondary': '#D4D4D8',
+        'dark-on-secondary': '#18181B',
+        'dark-secondary-container': '#27272A',
+        'dark-on-secondary-container': '#FAFAFA',
+        'dark-tertiary': '#FFB599',
+        'dark-on-tertiary': '#5A1C00',
+        'dark-tertiary-container': '#A33900',
+        'dark-on-tertiary-container': '#FFC9B6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#09090B',
+        'dark-on-background': '#FAFAFA',
+        'dark-surface': '#09090B',
+        'dark-surface-dim': '#09090B',
+        'dark-surface-bright': '#27272A',
+        'dark-surface-container-lowest': '#09090B',
+        'dark-surface-container-low': '#18181B',
+        'dark-surface-container': '#1F1F23',
+        'dark-surface-container-high': '#27272A',
+        'dark-surface-container-highest': '#3F3F46',
+        'dark-on-surface': '#FAFAFA',
+        'dark-surface-variant': '#27272A',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#71717A',
+        'dark-outline-variant': '#27272A',
+        'dark-inverse-surface': '#FAFAFA',
+        'dark-inverse-on-surface': '#18181B',
+        'dark-inverse-primary': '#18181B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Spline Sans"', 'sans-serif'],
+        'label': ['"Spline Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&amp;family=Spline+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Clean Single-Row Application Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-6">
+          <a href="../dashboard-streamlined/DashboardStreamlined.html" class="flex items-center gap-2.5 rounded">
+            <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">radar</span>
+            </span>
+            <span class="font-headline text-headline-sm text-light-on-surface tracking-tight">LeadScout-AI</span>
+          </a>
+
+          <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-1">
+            <a href="../dashboard-streamlined/DashboardStreamlined.html" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+              <span>Dashboard</span>
+            </a>
+
+            <div class="relative" data-dropdown>
+              <button type="button" data-dropdown-trigger aria-expanded="false" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md inline-flex items-center gap-1">
+                <span>CRM &amp; Pipeline</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+              </button>
+              <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-52 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-sm py-1 z-40">
+                <a href="../dashboard-streamlined/DashboardStreamlined.html" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Leads / CRM</a>
+                <a href="../run-pipeline/RunPipeline.html" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Run Pipeline</a>
+                <a href="../ask/Ask.html" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Ask (SQL Assistant)</a>
+              </div>
+            </div>
+
+            <div class="relative" data-dropdown>
+              <button type="button" data-dropdown-trigger aria-expanded="false" class="px-3 py-1.5 rounded bg-light-secondary-container/60 text-light-primary font-label text-label-md inline-flex items-center gap-1">
+                <span>Outreach</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+              </button>
+              <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-48 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-sm py-1 z-40">
+                <a href="Campaigns.html" aria-current="page" class="block px-3 py-2 font-body text-body-md text-light-primary bg-light-secondary-container/30">Campaigns</a>
+                <a href="../analytics/Analytics.html" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Analytics</a>
+              </div>
+            </div>
+
+            <div class="relative" data-dropdown>
+              <button type="button" data-dropdown-trigger aria-expanded="false" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md inline-flex items-center gap-1">
+                <span>Intelligence</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+              </button>
+              <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-48 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-sm py-1 z-40">
+                <a href="../signals/Signals.html" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Signals</a>
+                <a href="../opportunities/Opportunities.html" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Opportunities</a>
+                <a href="../research/Research.html" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Research</a>
+                <a href="../network/Network.html" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Network</a>
+                <a href="../monitoring/Monitoring.html" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Monitoring</a>
+              </div>
+            </div>
+
+            <div class="relative" data-dropdown>
+              <button type="button" data-dropdown-trigger aria-expanded="false" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md inline-flex items-center gap-1">
+                <span>System</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+              </button>
+              <div data-dropdown-menu class="hidden absolute left-0 mt-1 w-44 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-sm py-1 z-40">
+                <a href="../evaluation/Evaluation.html" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Evaluation</a>
+                <a href="../settings/Settings.html" class="block px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Settings</a>
+              </div>
+            </div>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="relative" data-dropdown>
+            <button type="button" data-dropdown-trigger aria-expanded="false" class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface">
+              <span class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm flex items-center justify-center">ML</span>
+              <span class="hidden sm:inline font-label text-label-md text-light-on-surface">Maya Lin</span>
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+            </button>
+            <div data-dropdown-menu class="hidden absolute right-0 mt-1 w-52 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-sm py-1 z-40">
+              <a href="../settings/Settings.html" class="flex items-center gap-2 px-3 py-2 font-body text-body-md text-light-on-surface hover:bg-light-surface-container-low">Profile &amp; Workspace</a>
+              <form method="post" action="/logout"><button type="submit" class="w-full text-left px-3 py-2 font-body text-body-md text-light-error hover:bg-light-error-container/30">Sign out</button></form>
+            </div>
+          </div>
+          <button type="button" id="mobile-nav-toggle" aria-label="Toggle navigation menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav-panel" class="hidden lg:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-4 py-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-body text-body-md">
+          <a href="../dashboard-streamlined/DashboardStreamlined.html" class="px-3 py-2 rounded text-light-on-surface">Dashboard</a>
+          <a href="Campaigns.html" class="px-3 py-2 rounded bg-light-secondary-container/60 text-light-primary font-label text-label-md">Campaigns</a>
+          <a href="../analytics/Analytics.html" class="px-3 py-2 rounded text-light-on-surface">Analytics</a>
+          <a href="../ask/Ask.html" class="px-3 py-2 rounded text-light-on-surface">Ask</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-8 flex flex-col gap-6">
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Campaigns</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Organize outreach drafts across Email, LinkedIn, and WhatsApp. Drafts are reviewed and logged manually—never auto-sent.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left: Create Campaign Form (4 cols) -->
+        <section class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded p-5 flex flex-col gap-4">
+          <header class="pb-3 border-b border-light-outline-variant/60">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Create campaign</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Select leads and channels to generate initial &amp; follow-up drafts.</p>
+          </header>
+
+          <form method="post" action="/campaigns" class="flex flex-col gap-4">
+            <input type="hidden" name="csrf_token" value="csrf_placeholder_token">
+
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface">Campaign name</span>
+              <input type="text" required placeholder="e.g., Q4 Texas Cold Chain Outreach" class="w-full px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+
+            <fieldset class="flex flex-col gap-2">
+              <legend class="font-label text-label-md text-light-on-surface mb-1">Channels</legend>
+              <label class="inline-flex items-center gap-2 font-body text-body-md text-light-on-surface">
+                <input type="checkbox" checked class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                <span>Email</span>
+              </label>
+              <label class="inline-flex items-center gap-2 font-body text-body-md text-light-on-surface">
+                <input type="checkbox" checked class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                <span>LinkedIn</span>
+              </label>
+              <label class="inline-flex items-center gap-2 font-body text-body-md text-light-on-surface">
+                <input type="checkbox" class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                <span>WhatsApp</span>
+              </label>
+            </fieldset>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface">Lead selection</span>
+              <select class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md py-2 pl-3 pr-8 focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <option>All Qualified Hot Leads (24)</option>
+                <option>Run #412 Austin Healthcare (18)</option>
+                <option>Manual Selection from CRM (6)</option>
+              </select>
+            </label>
+
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_note</span>
+              <span>Create &amp; generate drafts</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Right: Campaign Listing Table (8 cols) -->
+        <section class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded overflow-hidden">
+          <header class="px-4 py-3 border-b border-light-outline-variant flex items-center justify-between gap-2">
+            <h2 class="font-headline text-headline-sm text-light-on-surface">All campaigns (4)</h2>
+          </header>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Campaign</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Channels</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Leads</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Status</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant/60 font-body text-body-md">
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-4 py-3.5">
+                    <a href="../campaign-detail/CampaignDetail.html" class="font-semibold text-light-on-surface hover:underline">TX Cold Chain &amp; Logistics Q4</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant">Created Dec 1 · 18 approved drafts</p>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-light-on-surface-variant">Email, LinkedIn, WhatsApp</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">24</td>
+                  <td class="px-4 py-3.5"><span class="px-2 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Active Review</span></td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="../campaign-detail/CampaignDetail.html" class="inline-flex items-center px-2.5 py-1 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-sm">Open</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-4 py-3.5">
+                    <a href="../campaign-detail/CampaignDetail.html" class="font-semibold text-light-on-surface hover:underline">Austin Dental Clinics Expansion</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant">Created Nov 26 · 12 drafts</p>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-light-on-surface-variant">Email, LinkedIn</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">18</td>
+                  <td class="px-4 py-3.5"><span class="px-2 py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">Drafting</span></td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="../campaign-detail/CampaignDetail.html" class="inline-flex items-center px-2.5 py-1 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-sm">Open</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low">
+                  <td class="px-4 py-3.5">
+                    <a href="../campaign-detail/CampaignDetail.html" class="font-semibold text-light-on-surface hover:underline">Houston CNC Manufacturing</a>
+                    <p class="font-body text-body-sm text-light-on-surface-variant">Created Nov 18 · Completed</p>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-light-on-surface-variant">Email</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-md tabular-nums">32</td>
+                  <td class="px-4 py-3.5"><span class="px-2 py-0.5 rounded bg-light-surface-container-high text-light-on-surface font-label text-label-sm">Completed</span></td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="../campaign-detail/CampaignDetail.html" class="inline-flex items-center px-2.5 py-1 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-sm">Open</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+  <script>
+    (function () {
+      document.querySelectorAll('[data-dropdown]').forEach(function (dd) {
+        const t = dd.querySelector('[data-dropdown-trigger]'), m = dd.querySelector('[data-dropdown-menu]');
+        if (!t || !m) return;
+        t.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const open = !m.classList.contains('hidden');
+          document.querySelectorAll('[data-dropdown-menu]').forEach(function (x) { x.classList.add('hidden'); });
+          if (!open) m.classList.remove('hidden');
+        });
+      });
+      document.addEventListener('click', function () {
+        document.querySelectorAll('[data-dropdown-menu]').forEach(function (x) { x.classList.add('hidden'); });
+      });
+      const mt = document.getElementById('mobile-nav-toggle'), mp = document.getElementById('mobile-nav-panel');
+      if (mt && mp) mt.addEventListener('click', function () { mp.classList.toggle('hidden'); });
+    })();
+  </script>
+
+
+</body></html>

@@ -31,7 +31,8 @@ def get_llm(temperature: float = 0.3):
             model=os.getenv("GOOGLE_MODEL", "gemini-3.5-flash"),
             temperature=temperature,
             google_api_key=os.getenv("GOOGLE_API_KEY"),
-            max_retries=2,
+            request_timeout=30,
+            retries=1,
             callbacks=callbacks_for_current_run(),
         )
     elif provider == "groq":
@@ -84,6 +85,14 @@ AUTH_DB_PATH = os.getenv(
 # Authentication and password recovery.
 SESSION_SECRET = os.getenv("SESSION_SECRET", "")
 SESSION_HTTPS_ONLY = os.getenv("SESSION_HTTPS_ONLY", "false").strip().lower() == "true"
+FRONTEND_ORIGINS = tuple(
+    origin.strip()
+    for origin in os.getenv(
+        "FRONTEND_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000",
+    ).split(",")
+    if origin.strip()
+)
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
 SMTP_HOST = os.getenv("SMTP_HOST", "")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))

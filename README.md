@@ -52,6 +52,27 @@ python app.py
 
 Open http://127.0.0.1:8000
 
+## React frontend
+
+The Stitch-based React frontend is a separate Vite app in the repository root.
+Run the FastAPI backend in one terminal and the frontend in another:
+
+```bash
+python3 app.py
+npm install
+npm run dev
+```
+
+Open http://127.0.0.1:5173. Vite proxies `/api` requests to
+`http://127.0.0.1:8000` by default, preserving the backend's HTTP-only session
+cookie and CSRF flow. Copy `.env.frontend.example` to `.env.local` to override
+`VITE_API_BASE_URL` or `VITE_BACKEND_ORIGIN`. The API base should include
+`/api` when pointing directly to FastAPI. No password or session secret is
+stored in browser storage. When deploying the frontend from another origin, add
+that exact origin to the backend `FRONTEND_ORIGINS` comma-separated setting.
+The backend allows up to five seconds for graceful shutdown before cancelling
+in-flight requests, so Ctrl+C can stop a stalled pipeline run.
+
 ## Accounts and private workspaces
 
 - The dashboard redirects signed-out visitors to **Sign in**. Anyone can

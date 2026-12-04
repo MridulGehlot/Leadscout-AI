@@ -1,6 +1,7 @@
 ﻿.env
 .env.*
 !.env.example
+!.env.frontend.example
 __pycache__/
 *.pyc
 *.pyo
@@ -11,8 +12,11 @@ __pycache__/
 .venv/
 venv/
 env/
+node_modules/
+dist/
 data/leads.db
 data/*.db
+data/workspaces/*.db*
 data/*.db-shm
 data/*.db-wal
 data/.session-secret

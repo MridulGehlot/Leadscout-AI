@@ -16,7 +16,9 @@ the initial discovery-to-outreach run.
 from langgraph.graph import StateGraph, END
 from datetime import datetime, timezone
 import os
+from threading import Event, Thread
 from time import perf_counter
+from typing import Callable
 
 from state import LeadState
 from database import init_db, record_evaluation_run, upsert_lead
@@ -35,20 +37,69 @@ from agents.outreach import run_outreach
 from agents.crm_agent import run_crm_update
 
 
+def _timed_stage(
+    stage_name: str, stage: Callable[[LeadState], LeadState]
+) -> Callable[[LeadState], LeadState]:
+    def run(lead: LeadState) -> LeadState:
+        lead_name = lead.get("business_name") or "Unknown lead"
+        started = perf_counter()
+        stop_heartbeat = Event()
+
+        print(f"[pipeline] {lead_name} | {stage_name}: START", flush=True)
+
+        def report_still_running() -> None:
+            while not stop_heartbeat.wait(15):
+                elapsed = perf_counter() - started
+                print(
+                    f"[pipeline] {lead_name} | {stage_name}: "
+                    f"still running ({elapsed:.0f}s)",
+                    flush=True,
+                )
+
+        heartbeat = Thread(target=report_still_running, daemon=True)
+        heartbeat.start()
+        try:
+            result = stage(lead)
+        except Exception as error:
+            elapsed = perf_counter() - started
+            print(
+                f"[pipeline] {lead_name} | {stage_name}: FAILED after "
+                f"{elapsed:.1f}s ({type(error).__name__}: {error})",
+                flush=True,
+            )
+            raise
+        else:
+            elapsed = perf_counter() - started
+            print(
+                f"[pipeline] {lead_name} | {stage_name}: DONE in {elapsed:.1f}s",
+                flush=True,
+            )
+            return result
+        finally:
+            stop_heartbeat.set()
+            heartbeat.join()
+
+    return run
+
+
 # --- Build the graph ---
 def build_graph():
     graph = StateGraph(LeadState)
 
-    graph.add_node("business_research", run_business_research)
-    graph.add_node("website_audit", run_website_audit)
-    graph.add_node("lead_intelligence", run_lead_intelligence)
-    graph.add_node("competitor_analysis", run_competitor_analysis)
-    graph.add_node("pain_point_detection", run_pain_point_detection)
-    graph.add_node("opportunity_estimation", run_opportunity_estimation)
-    graph.add_node("lead_scoring", run_lead_scoring)
-    graph.add_node("proposal_generation", run_proposal_generation)
-    graph.add_node("outreach", run_outreach)
-    graph.add_node("crm_update", run_crm_update)
+    stages = {
+        "business_research": ("Business Research", run_business_research),
+        "website_audit": ("Website Audit", run_website_audit),
+        "lead_intelligence": ("Lead Intelligence", run_lead_intelligence),
+        "competitor_analysis": ("Competitor Analysis", run_competitor_analysis),
+        "pain_point_detection": ("Pain Point Detection", run_pain_point_detection),
+        "opportunity_estimation": ("Opportunity Estimation", run_opportunity_estimation),
+        "lead_scoring": ("Lead Scoring", run_lead_scoring),
+        "proposal_generation": ("Proposal Generation", run_proposal_generation),
+        "outreach": ("Outreach Draft", run_outreach),
+        "crm_update": ("CRM Update", run_crm_update),
+    }
+    for stage_key, (stage_name, stage) in stages.items():
+        graph.add_node(stage_key, _timed_stage(stage_name, stage))
 
     graph.set_entry_point("business_research")
     graph.add_edge("business_research", "website_audit")
@@ -74,21 +125,42 @@ def run_pipeline(industry: str, city: str, csv_path: str = None, limit: int = 20
     processed = []
     try:
         init_db()
+        discovery_started = perf_counter()
+        print("[pipeline] Lead discovery: START", flush=True)
         leads = run_lead_discovery(
             industry=industry, city=city, csv_path=csv_path, limit=limit
         )
-        print(f"Discovered {len(leads)} leads for '{industry}' in '{city}'.")
+        print(
+            f"[pipeline] Lead discovery: DONE in "
+            f"{perf_counter() - discovery_started:.1f}s; discovered {len(leads)} "
+            f"leads for '{industry}' in '{city}'.",
+            flush=True,
+        )
 
         compiled_graph = build_graph()
         for i, lead in enumerate(leads, start=1):
-            print(f"[{i}/{len(leads)}] Processing {lead.get('business_name')}...")
+            lead_started = perf_counter()
+            print(
+                f"[pipeline] [{i}/{len(leads)}] Processing "
+                f"{lead.get('business_name')}...",
+                flush=True,
+            )
             try:
                 result = compiled_graph.invoke(lead)
                 processed.append(result)
                 score = result.get("lead_score", {}).get("score")
-                print(f"    -> score: {score}, stage: {result.get('crm_stage')}")
+                print(
+                    f"[pipeline] [{i}/{len(leads)}] Finished in "
+                    f"{perf_counter() - lead_started:.1f}s; score: {score}, "
+                    f"stage: {result.get('crm_stage')}",
+                    flush=True,
+                )
             except Exception as e:
-                print(f"    -> FAILED: {e}")
+                print(
+                    f"[pipeline] [{i}/{len(leads)}] FAILED after "
+                    f"{perf_counter() - lead_started:.1f}s: {e}",
+                    flush=True,
+                )
                 lead.setdefault("errors", []).append(str(e))
                 lead.setdefault("crm_stage", "New Lead")
                 lead["crm_id"] = upsert_lead(lead)
